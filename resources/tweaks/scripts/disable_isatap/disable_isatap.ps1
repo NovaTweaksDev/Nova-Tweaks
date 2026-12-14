@@ -40,23 +40,17 @@ function Invoke-Netsh {
 }
 
 function Get-IsatapState {
-    $result = Invoke-Netsh -Arguments @('interface', 'isatap', 'show', 'state')
-
-    if ($result.ExitCode -ne 0 -or $null -eq $result.Output) {
-        return ''
+    # CIM-backed enum values do not depend on the Windows display language.
+    if (-not (Get-Command Get-NetIsatapConfiguration -ErrorAction SilentlyContinue)) {
+        if ($State -eq 'Check') {
+            Out-Result 'Unsupported' 'The Windows network transition configuration provider is unavailable.'
+            exit 0
+        }
+        throw 'The Windows network transition configuration provider is unavailable.'
     }
-
-    $joined = ($result.Output -join "`n")
-
-    if ($joined -match '(?im)^\s*State\s*:\s*(.+?)\s*$') {
-        return $Matches[1].Trim()
-    }
-
-    if ($joined -match '(?im)^\s*ISATAP State\s*:\s*(.+?)\s*$') {
-        return $Matches[1].Trim()
-    }
-
-    return $joined.Trim()
+    $configuration = Get-NetIsatapConfiguration -ErrorAction Stop
+    if ($null -eq $configuration) { throw 'Network transition configuration query returned no result.' }
+    return [string]$configuration.State
 }
 
 function Set-IsatapDisabled {

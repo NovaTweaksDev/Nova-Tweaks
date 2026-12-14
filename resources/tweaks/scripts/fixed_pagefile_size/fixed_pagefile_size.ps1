@@ -12,7 +12,7 @@ function Out-Result([string]$status, [string]$message = "") {
   @{ tweak = "Fixed Pagefile Size"; status = $status; message = $message } | ConvertTo-Json -Compress
 }
 
-$Pagefile = "C:\pagefile.sys"
+$Pagefile = Join-Path $env:SystemDrive 'pagefile.sys'
 
 # ================= Helpers =================
 

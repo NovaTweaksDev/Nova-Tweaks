@@ -27,7 +27,7 @@ function Get-Value($Path,$Name) {
   try {
     return (Get-ItemProperty -Path $Path -Name $Name -ErrorAction Stop).$Name
   }
-  catch { return $null }
+  catch { if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw } return $null }
 }
 
 function Set-DWord($Path,$Name,$Value) {

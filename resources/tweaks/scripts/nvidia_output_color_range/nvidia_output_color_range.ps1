@@ -245,6 +245,10 @@ try {
   exit 0
 }
 catch {
+  if ($State -eq 'Check' -and $_.Exception.Message -match 'NVIDIA NVAPI library was not found\.|NVAPI interface is unavailable:') {
+    Out-Result 'Unsupported' 'The NVIDIA driver or the requested NVIDIA display feature is not available on this device.'
+    exit 0
+  }
   Out-Result 'Error' $_.Exception.Message @{
     code = 'NVIDIA_OUTPUT_COLOR_RANGE_FAILED'
     selectedOption = ''

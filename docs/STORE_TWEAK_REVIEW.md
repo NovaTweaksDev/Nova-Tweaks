@@ -67,13 +67,13 @@ DEP and boot-recovery disabling conflict with 10.2 safeguards. Hypervisor disabl
 | disable_pointer_trails | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Native API / driver | Modifies the registry value MouseTrails under HKCU:\Control Panel\Mouse to set a count of zero, which disables the trail animation |
 | disable_power_throttling | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry | Modifies the registry value PowerThrottlingOff at HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling to enable or disable power throttling for background tasks |
 | disable_prefetcher | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry | Modifies the registry value EnablePrefetcher in HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters to set it to 0 (disabled) or 3 (fully disabled) |
-| disable_print_spooler | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Services | The tweak sets the Spooler service startup type to Disabled and stops it if running This prevents Windows from automatically starting print processing services |
+| disable_print_spooler | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Services, Machine registry | The tweak sets the Spooler service startup type to Disabled and stops it if running This prevents Windows from automatically starting print processing services |
 | disable_recent_items_tracking | low | No specific policy conflict identified by static review | Retained pending certification | No flagged operation | Updates current-user Explorer and policy registry values by setting Start_TrackDocs to 0 under HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced, ShowRecent to 0 under HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer, and NoRecentDocsHistory to 1 under HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer |
-| disable_remote_registry | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Services | The tweak changes the startup type of the RemoteRegistry Windows Service to Disabled and stops it if running This prevents remote registry connections from other computers on the network |
+| disable_remote_registry | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Services, Machine registry | The tweak changes the startup type of the RemoteRegistry Windows Service to Disabled and stops it if running This prevents remote registry connections from other computers on the network |
 | disable_shared_experiences | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry, File deletion | Sets the registry value EnableCdp to 0 under HKLM:\SOFTWARE\Policies\Microsoft\Windows\System This disables Connected Devices Platform / cross-device shared experiences by policy |
 | disable_smart_multi_homed_name_resolution | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry, File deletion | This tweak modifies the registry key HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient by setting or removing the DisableSmartNameResolution DWORD value |
 | disable_sticky_keys | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Native API / driver | Uses the documented Windows SystemParametersInfo API to turn off Sticky Keys and the five-Shift activation shortcut while preserving unrelated accessibility flags. Restoring re-enables the shortcut without turning Sticky Keys on. |
-| disable_superfetch | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Services | Disables the Windows SysMain (formerly Superfetch) service by setting its startup type to Disabled This stops the system from pre-loading frequently used applications into memory |
+| disable_superfetch | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Services, Machine registry | Disables the Windows SysMain (formerly Superfetch) service by setting its startup type to Disabled This stops the system from pre-loading frequently used applications into memory |
 | disable_tailored_experiences | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | File deletion | Modifies the registry key HKCU:\SOFTWARE\Policies\Microsoft\Windows\CloudContent by setting DisableTailoredExperiencesWithDiagnosticData to 1 |
 | disable_teredo | low | No specific policy conflict identified by static review | Retained pending certification | No flagged operation | Uses netsh interface teredo commands to detect and configure the Teredo client state, switching from enabled or default states to disabled |
 | disable_timer_coalescing | medium | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry, File deletion | Modifies the registry value CoalescingTimerInterval at HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager to a DWord of 0 |
@@ -82,7 +82,7 @@ DEP and boot-recovery disabling conflict with 10.2 safeguards. Hypervisor disabl
 | disable_uwp_swapfile | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry | Modifies the registry value SwapfileControl under HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management to set it to 0 |
 | disable_visual_effects | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Processes | Modifies registry values at HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize, HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced, and HKCU:\Control Panel\Desktop to disable transparency, taskbar animations, visual effects settings, accessibility animations, and window minimization animation |
 | disable_wifi_u_apsd_power_saving | low | No specific policy conflict identified by static review | Retained pending certification | No flagged operation | The script uses Get-NetAdapterAdvancedProperty to detect and modify advanced properties on wireless network adapters that match patterns like UAPSD, WMM Power Save, or WiFi Multimedia Power Save It sets the RegistryValue to '0' or DisplayValue to 'Disabled/Off' |
-| disable_windows_search_indexing | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Services | Disables the WSearch service startup type and stops it if running This prevents background indexing of files on your system |
+| disable_windows_search_indexing | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Services, Machine registry | Disables the WSearch service startup type and stops it if running This prevents background indexing of files on your system |
 | disable_windows_update_peer_to_peer_sharing | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry | Sets the Delivery Optimization policy value DODownloadMode to 0 under HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization This disables peer-to-peer usage while keeping downloads available through Microsoft/HTTP sources |
 | disable_xbox_game_bar_dvr | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry, File deletion | Modifies registry values under HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR and HKLM policies to disable GameBar, AppCaptureEnabled, ShowStartupPanel, UseNexusForGameBarEnabled, AllowGameDVR, and Windows Game Recording settings |
 | empty_recycle_bin | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Native API / driver | Calls the Windows SHEmptyRecycleBin API per available file-system drive without confirmation UI, with Clear-RecycleBin fallback and non-fatal handling for missing or unavailable recycle bin paths |
@@ -147,7 +147,7 @@ DEP and boot-recovery disabling conflict with 10.2 safeguards. Hypervisor disabl
 | set_dns_provider | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry | Modifies IPv4 server addresses in the registry under HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces and uses Set-DnsClientServerAddress to apply changes |
 | set_gaming_network_responsiveness | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry | Modifies the registry value SystemResponsiveness under HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile to control scheduling priority for multimedia and background workloads |
 | set_mmcss_gaming_priority | medium | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry | Modifies registry values under HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games Adjusts GPU Priority, CPU Priority, Scheduling Category and SFIO Priority to alter how Windows prioritizes game-related multimedia workloads |
-| set_tcp_auto_tuning_level | medium | No specific policy conflict identified by static review | Retained pending certification | No flagged operation | Uses netsh interface tcp set global autotuninglevel to apply the selected receive-window auto-tuning level. Restore returns the level to normal. |
+| set_tcp_auto_tuning_level | medium | No specific policy conflict identified by static review | Retained pending certification | No flagged operation | Reads TCP profile auto-tuning values through Get-NetTCPSetting, including effective Group Policy values. Conflicting profile values remain unknown. Uses netsh interface tcp set global autotuninglevel to apply the selected level and verifies the result. Restore selects Normal. |
 | set_threaded_dpc_processing | high | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry | Modifies the ThreadDpcEnable registry value under HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl to set it to 1, enabling threaded DPC processing |
 | set_timer_resolution | low | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Native API / driver, Processes, File deletion | Uses native Windows APIs to set a finer timer interval, typically reducing the default value from 15ms down to approximately 0.5-1ms |
 | tcp_low_latency_acks | medium | Certification risk; review 10.2 / 10.2.8 | Retained pending certification | Machine registry, File deletion | Writes TcpAckFrequency to 1, TCPNoDelay to 1, and TcpDelAckTicks to 0 under HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces for each active physical network adapter |
@@ -169,7 +169,7 @@ Snapshot identifiers (configuration + all primary PowerShell sources):
 - clear_font_cache: 5c4e16ec9e6b94397fe4927a2accb5521e47ce39504f23c555d5d59a7bcc7a6f
 - clear_icon_cache: de5b666ec78a6d54cb813e67a35c080569e20b1f2f4667634a9ce544e20ebc9c
 - clear_nvidia_shader_cache: 879b00ca69f59a2a17e27e3d84b97027612b5747bf08f4c2b2d9cb9fe32fa7c7
-- clear_pagefile_at_shutdown: e9419e0085ceaf3e5a8dfff89fcfb02d2832a54d9dea645a9e00d53ff25a9047
+- clear_pagefile_at_shutdown: 289778b5137171ae46361a5077b51652ce5820a3a9f2dd5ade122754ddc9130b
 - clear_print_queue: b757cef2691ee798fba905c7c6ebb53d4037bdd71a5956712faffda2ed4e56d3
 - clear_qos_policies: 354a82741772cffa2844ece13c2f7f85b3b5244970669c2ab41e6e4f811249a8
 - clear_standby_list: c86213c24aec6657359f2a5ce55967afb5c97467de5688ec460b92c302f8d011
@@ -177,135 +177,135 @@ Snapshot identifiers (configuration + all primary PowerShell sources):
 - clear_thumbnails_cache: 2f3c286b833e113ca852b812e6c15b3fd0ecba6729a2fb15a4552de078c3d6e2
 - clear_windows_error_reporting_files: 1bd15c231f3bc3ce570a024dd30062601f1b75b1a8b7d1c2b6edc78de942efe4
 - clear_windows_update_cache: 648f3169b2bc847348ff40f06bb5a763f4bba6f64d517fc0c8e8f90b5ea2a8d6
-- create_gaming_dscp_qos_policy: 3dc7d8b3a3ed0c011161fd7214fcb84ee1920b3cf0aee7b4b77b105746656a32
-- disable_6to4_tunnel_adapter: f18fbcf748ea2d45c8441032ffbde6fe7baf86cd7c4f3ec2855d8d40f904fa23
+- create_gaming_dscp_qos_policy: 7a0a834662a51ff117e2fa15a38629c9c3d12fbf4d16befd9b1d36656fce23e9
+- disable_6to4_tunnel_adapter: 94209b8e7ae30c217200bed59d422e06d8b505761a566185cbf679745efb83a2
 - disable_activity_history: 83664b2b103e16d2875b442db739ccabbdb101ce40d2ef4d9eabd5a15f751932
 - disable_advertising_id: 651849a93f4f3e6cb499491d47e2214fe40d6ae8ebbb30868b6d1f396e000ea8
 - disable_app_launch_tracking: 5407e3be01fa7d642c9b33400a2737a72591dca2e2c372b59f17740734a080c3
-- disable_auto_proxy_detection: ae14d49adc7ae312ee8b5314992a05ff59d32938eef615f21c13f4523d78b7ac
-- disable_automatic_optional_updates: 37fc12a35bc76cd93d30cec83ce750955c16ef7757a41c34a265e2958bbb6235
-- disable_automatic_restart_after_updates: 2770be0834a31865c2b14b5ca45037cbdfdedb2544d27c825cc6e8abb3d4a7ba
-- disable_background_apps: bab093fb080a9a8a507a5b84645474d79a199ba3ae7dc81c9715c3d1614e3395
-- disable_clicklock: dfce085e0f1926a6f9209e7e6d59588b28555ad435b327bf3514fe928289bc2d
+- disable_auto_proxy_detection: 9b2b3bee412e72fd833c457187aff701864999f13acc61fbca66b20dc298baa8
+- disable_automatic_optional_updates: 42b96349d99ef51d707e6ec41aeaca1dd6e2d8a045679a39a70ff817ae3a08d4
+- disable_automatic_restart_after_updates: 6631711f4cf94cd18f0afefaf9366d91af275f2921a2b3e6e5894416fd40160d
+- disable_background_apps: e0eb60e8741ed1e8f60c2f0895a6d1ca7c030daca6c0abe983e8b2b17c92f70c
+- disable_clicklock: 1999d31f9c489396275ff76070cde6f07b7bb6edceb760f6fcad97ab3be398c0
 - disable_clipboard_cloud_sync: 758a4fc2fd71d5b0fa34c9a9b29867ce908fd07e8429717d8f424fb9e6897f95
-- disable_consumer_experience: 943c767d56b18714ba00372f307ba4f0cd5d67ba5e46b401ab3945748adfaf56
-- disable_controller_power_saving: 990252a70638d25a6b24d8b9f2f9a7f760322af69fd3ab7a03e42584d9fae9de
-- disable_cpu_core_parking: 28c527f772769d1eb6c3fe59add9fb6394e591c27e5903616feeeb222f3e0232
+- disable_consumer_experience: a6291c15a31f3a9ae8e4657cc0d272902c8dabe5e16cdd7362a101c34eb378aa
+- disable_controller_power_saving: 4a1fa856f42e2000ae07b8dcee47d974340fc51d01696c860f653f0fddf1532a
+- disable_cpu_core_parking: afc098b0a3c8d394ec7a7fdec555fcdf89293805afabecbf2236aeb2cbd3f1d2
 - disable_delivery_optimization: 8538e98a591dc60476f0d82a3a7512e9602864b23a698b7aaa726e3eb29e02b2
 - disable_delivery_optimization_p2p: 5e2cda03b76d663ab78c48e61bc26882c46f1203c5ec5e7dde3b99575d0db509
-- disable_display_sleep_and_hibernate_timeouts: 927cd172d2df8231913536fdfe4ea215903bd4bfa7cf4fe3de8fc6d45d7dea1c
+- disable_display_sleep_and_hibernate_timeouts: 5add25ef21bd0b3fec74ae8111bb11e76411c89b2819654857bf287881749167
 - disable_dynamic_tick: 2fedf670c9ba1c2e68e09f60041102b921d8f2230a880759c43809dcd5f134dd
-- disable_enhance_pointer_precision: 613dee31b9c70b021057d640cd98fdbf7ad55b8b25cbc114a8a6d11672c5c9e3
-- disable_fax_service: 886ed7308f4189ed7d8ee26f9c0e10bba2e2dcd847a62fc7f0f13c65f69ddf0e
-- disable_flow_control: 4e298313e5749d5788899c8432ab60214cb0d98b069fd0a4b528ec85c339734c
-- disable_green_ethernet: 7fced8a5f27c9009c97c20f00739352ab67e62005399526838ff330220345dc1
+- disable_enhance_pointer_precision: a2173e326f349aa671214891b7d4fb1690bf697b126b1dca6f70f9ab9c62bd4f
+- disable_fax_service: c733c84820d14408ad283b41128706524e57a688e7f1c06f6b3a176d9d426d83
+- disable_flow_control: aa6e275f58b03a476c862ff405a8cf4a462ad68910e9c5e270dab7c0398b42ef
+- disable_green_ethernet: dff8aed02b50001feaa4d457e71ff345f26d0a37df7b9c145b36ef41d26109ff
 - disable_hyper_v_hypervisor: c917f8c14d13a8f85a9936561704bbfb4313f28d1a2f49c02e4dbb4fe6b35ffa
 - disable_inking_typing_personalization: 7c78a152d269dcc0ed032f565ea4233f06df8d0d74d739afb3cc0cbbeb8bed27
-- disable_insider_preview_builds: ba8fb19cd79d66728dda6340e368af189266030f57d429c749b1c2eec46dd087
-- disable_interrupt_moderation: e3cc33fa67b5e79debeb5109ae136f7b0803e63caf3b566b21badb9e891820a2
-- disable_isatap: fc7d954845d18ed0f7acd06a2fbb00f3028a4158b072874b1e7602b63005965d
-- disable_jumbo_packet: 437f70fb735e29050cce566532aa3fe832c8b85aecc673ddd02bc40288c38123
-- disable_large_send_offload: 9d049ca86afc545ed21925385d6d26af7a6f924a1e0e8f2e7598b37a87c909be
+- disable_insider_preview_builds: ea2901f79f7afea6ba5eed67ab8dbc3c0d43abf56d7023287bb96432f95fccb4
+- disable_interrupt_moderation: 5d19e364c946eb22f4b4732680572412d2f6a823f9d494dffe45da2ef3a29b86
+- disable_isatap: a631c675e1a837d724bc9247dc1709fe5098fc1d220762405ed23df87b76eeb8
+- disable_jumbo_packet: 69302524d28fde72b5c474ad4c6b964e20cd4e8411756d28caf5ed2b669b9034
+- disable_large_send_offload: 92574d95aa5482379df5e32219687e77448a9a0921a00e6922a839150045b898
 - disable_llmnr: 76525dffa16cd7f7f6f6dd159ea7bee51e05bc71a3bae8110a9c9a7626448a32
 - disable_lock_screen_fun_facts: c9b2f58034eedf0853629e384de02dc5a94a03bd9ea6c1b6a834728ca6a95391
 - disable_memory_compression: b718d1da84a950a6c90a99f5dcb36f5ad20657119acedbaad1b2ddacba3e4b00
-- disable_nagle_algorithm: 73cacbf53f24b20c2461c7f7bab7fc3075595385296e526a8f6956a532c7de7c
+- disable_nagle_algorithm: b1cca987ba9dbfbcc20f96644211e41c27a007b7389ef21ada9344d3133b82d5
 - disable_netbios_over_tcp_ip: 1026c9788f96176a31f6f1668bc73e1dd45a4ecc698709b2e505dd6f1e52e830
-- disable_network_adapter_power_saving: f658933a8f58152cef80a219927971699c98a2d761608a6c27b1ff9be05f07be
-- disable_network_throttling: 5c3c481927a395deaa716f6fdd91dcb124646f26fe11eecf33cafb187a503f2f
+- disable_network_adapter_power_saving: be1066c53f3fcc9d8ae708e4f79f36d9e8be9990a40acf2c4ae1a0222401184b
+- disable_network_throttling: 9580664e624ded5468f016124c40ff43f9412fb9bec632bb16ce3d59e205d07b
 - disable_nx_dep: bb04e6668a06d7131897576da1ae48cca3e2c08a7284f1b116e1755e4337d895
 - disable_page_combining: 0aff1fd65851a02fd1d9e7f98dca575fa9e24b8bb82f22e94a22472b84574f63
-- disable_pcie_link_state_power_management: a9b8f285b92d19fdabe4993ee6565e58359b7e05c99e4b1c93b562d7a8e9a65b
+- disable_pcie_link_state_power_management: 9791088eb523675539822a84b9fcd7d06468b1a42c71f7fbc0135b64721258b2
 - disable_pointer_trails: 3f483982fc9729bde48473f8509d26f1b9cc331c508820091776a184f531b874
-- disable_power_throttling: dbc2d99526b2547ae335856628317c4197a716d91850a969aba04784f43ee543
-- disable_prefetcher: a6b462eb50ae5cc1238e92dea61a2e07ad5ddbc50cb1fc9c16367358a641f166
-- disable_print_spooler: 7c4a6ab1bd65c2201a02c457a788025a760afe308793798730904828b4d78ec6
+- disable_power_throttling: 5776ef3f52fe819803843deba5b7c93e8fdba894cfecff97b8c6963a5941bc7c
+- disable_prefetcher: 480d2d8e61aeca67cb683f853f97bcd1055c92033b777f6c7c19e00a9ea0eb4a
+- disable_print_spooler: 88a845246745f7f0ec1e5e8492fd6595a30a249a7de0991d52d0803077a1b0e6
 - disable_recent_items_tracking: 9cdad604fbacc0fc9b2bb46683c3ea9b2618b57f0a7442358485680ccee9055d
-- disable_remote_registry: 4c6045f090096a7cfa876407cb6d9b635e6d49fd18378fca9fbdf4b5daa81a9c
-- disable_shared_experiences: bf27ba64494c92b44abc36cc29e715415fd4c8d47a2c5e2cde7425e51a1acbfe
+- disable_remote_registry: 8b5fa5ab99ae68cc74c80592f5480cc89b162de4cfb8dbaed0a9d6737276eab0
+- disable_shared_experiences: 39983d84733f03eee314e3dd9f9a046ab6c3c223353ad3b88ee2e510ea9eff12
 - disable_smart_multi_homed_name_resolution: c6b65112816c85873355577257967ac1c07d99692d441fe62b27a758bd8aaff8
 - disable_sticky_keys: 4babdbe7138abe55a224706ffe96602faf0f991241e19d9bb5daa345dd64c40d
-- disable_superfetch: 5881c179bc5cdc323d49a2264becfcc9be5f5ca3fe5e1b4ec51bc65ffaf839ab
+- disable_superfetch: 4e26fac62b64adaa20a6765b8773f218a843ee6f08577a3a0b7088eac29ef2af
 - disable_tailored_experiences: efcfab83863f605b39a66cd1af218ea117164dcb44dbd76d76bac7576f45503b
-- disable_teredo: 2d56d4b51b6c861f4ea6b287b86be578ecb85b4b8002e3dbadb06d7ae7931444
+- disable_teredo: dc467625c13060d4a0cf5ee6965e8729bf896d4a8b33eeff808e38c097c07204
 - disable_timer_coalescing: 4fb64ab362387dc866e903b8b993c7bf03d5ac89fdf9e22b110323066eec1ebb
-- disable_touchpad_while_mouse_is_connected: 903b317eea5b6639a7d373911bdeeefafc596bef7efa09645a7f5b598b803c22
-- disable_usb_selective_suspend: 392852ae849afe32e6c0f0d988c31d32943906e4b3829af8b590a28b4c486a52
-- disable_uwp_swapfile: c89ec17183286de3fc3f587844e0bbeb1a2b508735554d11657c0fefa28c3650
-- disable_visual_effects: 3277eb947362dc9cbf5bca9f0ed7860ce637ae72c8467f025f1be2dda25037d6
-- disable_wifi_u_apsd_power_saving: 171d4d7e1852cbfc92fe8d2286847128987c93dfdb58a683010bfb514b67ee48
-- disable_windows_search_indexing: 7032a7ab14945ddfa860803231c0d8026bfc06aea5a24ffde358f21a855a5136
+- disable_touchpad_while_mouse_is_connected: 0169d2ae3a663d688cdc30168961382a8a9b0ddc85c5e58a76e70e29647e2c8d
+- disable_usb_selective_suspend: 5337d9492ef3d60b6ef2f8512c9f5b2784cf5007bd37fb04cfd63fc60bd184c8
+- disable_uwp_swapfile: c94e4f0ddafdcf7504b514a1a453c91a47d76248e5bd5b477bb19f1de68a7f70
+- disable_visual_effects: 141c71f34ac7e714a6412d454968bf10e27fc5c6dccacf808054dd9d6ccb80ac
+- disable_wifi_u_apsd_power_saving: 0f4c90bcf48527ae584e5e4051e42aa584734caf37926191d0c5548db331b3ae
+- disable_windows_search_indexing: 95e7ac43917bc497cc5dfc532ba14c2c4b662be3869c2349f1edd94e77c0c11b
 - disable_windows_update_peer_to_peer_sharing: 57af30cf2e9010ea1fd581bf59c0862dfb8a61c9aa0bad55f4cabff33741a256
-- disable_xbox_game_bar_dvr: 3e8ea22fecf3636872de3ee34b6389e7a05c40d2896479aeedbc5bed8597be7e
+- disable_xbox_game_bar_dvr: 86d0d2c37cc088c492c2d00ad1845ab5979da15607eac9364d77778fd6d80075
 - empty_recycle_bin: 36226cc423a3f1f8a29c6e5c356962a02a5d21b3e090aa2aa8e115f0d5440e06
-- enable_adapter_rss: bd6878ca2e5570d8a01c35cda9138b2c93cda91342c8f6189ecba62c33c44213
+- enable_adapter_rss: 6ae96bac468c821fab735a7a936bf37386afeb8370693515524dbe4926562921
 - enable_classic_context_menu: db277a8e7ce5c5a96f01ebf27482b1cc2af240e0ff70dd83eade8de663419bc6
 - enable_dns_over_https_doh: f8c30c7ff0f8b216c8dc9c5a9bc47fbed244f28fc3cdc48b0af3fb6a80c6e5cd
-- enable_ecn: 1f526c4919a24480d0587f140041a96ef1e6ff733cddba55a02ae22894f13450
-- enable_large_system_cache: 14bbc513a508336bae37e89120527f3b2b4dce29aa2ccc5e25a81d1799fea23c
+- enable_ecn: f4c07341363a10140013a829bdd26bc4eea556aac0456eddca06f1b74072a170
+- enable_large_system_cache: 9f48c39f027db23f863f03ba06a71c85ee252bcfb525eb5b770e7cb0f98c20ff
 - enable_numlock_on_startup: 0c50db159119c095b3d72ee1d9083a44ec14a663ecfb312b478a794de4890341
-- enable_receive_side_scaling: a3a4c8eb7e3baba39b2620964979c79e25a98b028be4ce395c50ac99459e0c77
+- enable_receive_side_scaling: 618c72bb46b7d2ec5959a30a7185f59c90cd31c557f68f8089c6023788943102
 - enable_ssd_trim: 4ed8a23c95c2d579b9f140d566071cbe9093ffbbd0e14438460d6a00f1cbfc0d
-- enable_storage_sense: e8d806528a161ed420e92d14471f19f73f1f01f0b303faf91530290316b614c8
-- enable_windowed_game_optimizations: 7f01723a9b2ec102536985b1960608ec45607963f89abaca116bfb5f4357c3aa
-- energy_efficient_ethernet: d4fe324a84de71304f3a7a965ee7a81749c0ec1fed6985743f9afa36eb500792
-- fixed_pagefile_size: 9d10f375118826b4da634de9fbe046d30534cdabffe1df1360bd059448ea12ec
+- enable_storage_sense: b86dccc426e8fc909915f6a85e8d2b08cb7bf6dd98d81919f58a261a4528f2ec
+- enable_windowed_game_optimizations: 3d85a667a85d350495d047c7c5c87af8344f7f5173f1c5759f0be9dd81503fb6
+- energy_efficient_ethernet: 93344fb4b50df5ecd45c17827170b1addc40a1d2dc2bb7474dea4d15152e99fd
+- fixed_pagefile_size: 53dd8df6b5e3db8e4d0477430586daa8b2dfeae51d8be098efcf18218dadd22a
 - flush_dns_cache: 859b60b04de9267b65b7a93c4e829cd2dc243c2e9e06a8e64fd2c15c27e5d739
 - force_hpet: 68064f7c439346acd2e8bd42a66f9d408c90ed2e2957e072cd80b98b257dde13
 - force_platform_tick: d21f3542d5debe8c0271e01c2cbde9fc24f9486482d4d34c1d036e8b3a5acba2
-- hardware_accelerated_gpu: 6ba2171ad12d920794eb50468ae4d06b8e2725b18eac3ccce8557520a6f52cd6
+- hardware_accelerated_gpu: 6eec5007115968a5b9db40e17b831cf971d3a95a409f5a327a9a31dcdfbbf5c1
 - ignore_all_boot_failures: 89ed39101f1aac4c9f3c9286443330bbfb99c1118eb7533464c54ec7046c22e9
-- limit_windows_update_download_bandwidth: 3bf930d1fe9d71ec8f3309ef578fdeb93c943480fa4c5ac3e6cbe6a62df86c7f
-- minimum_cpu_state: c4d130c6bcbd84f0bd34c0dc73502582dd7db15695c4674ba1c820346dee1670
+- limit_windows_update_download_bandwidth: cf4a138d8427fc52f1dd3471121c6f7e8481f99a8e50a19ef0280512765a19bd
+- minimum_cpu_state: b9f30644c05abd3e1f6cd6734f3e6a48e95038fa4308a1cd5ec988fa4c4d2b89
 - network_reset: 40350ff87e34e344b93f9399b76801702b6677a685b958d7e24d791e9d39f86b
-- nova_balanced_powerplan: 5e818ecf2840df3bd25f9cce72ac2169ff816607008b6e6f933e0fef339a735f
-- nova_efficiency_powerplan: 0df75fa5d8765dc4b54e854adb06f718f3ff3c2d0b21b50938651743aeeb4c4f
-- nova_performance_powerplan: 50be6a30055f64bb6122020c665fcb5daf907cba81a144677df227a4590bba1e
-- nova_silent_powerplan: a932c814d02879ac643c9c28864e6432f229c2528159c23417ec2b79ccb51a22
-- nova_ultimate_powerplan: a7c42997b4915a594e1eb9cf3fbb89a2406fa40f25515943ef3c82110c7921ad
-- nvidia_digital_vibrance: fd5c2c4a236e47d040cfca9ce88aff0fd60db751aaaaca8e5004d5dbc9858d3d
-- nvidia_output_color_range: f9c68590449fe60a20b480a4bad8c9978d2e588909a158c9fa8b3975350d0d19
+- nova_balanced_powerplan: 31bbcf46a86b4f53c5a3ab8c6eb56dd08be4fbbf9e507011476b1574c4d86318
+- nova_efficiency_powerplan: 5706bf776c59a444787230f60d7e26e7626f54ac6331463d6a0b7b867ec696e4
+- nova_performance_powerplan: 8ab92bc4766f8e4b82894a281605413ea345381f2a2e7c0d20456746d06d03f8
+- nova_silent_powerplan: c973abd404b2816516731ed1551715b44e2d8ff56a95d9a62e5907ce4e717ddd
+- nova_ultimate_powerplan: 96761cb92d28edc96bf649f36f2ef73ea55a32146f7754c2009b5d14b9bbea26
+- nvidia_digital_vibrance: 0ab126e71e8cd1dfc03d7dbc1072a63138307010a1035f069d48c1ad32392af7
+- nvidia_output_color_range: 40a3f25b35685ff3eb9f19508561a1e224406c55cbf2933246334a5e3ac73a3e
 - nvidia_profile_presets: 4a07dd345423c4d20391f8b5d8f2f8281a022f7fbb9234560fed22e4708b130e
 - optimize_defrag_drive: a1da057db93c8caa4febbbd9e60bdb252cb769aa504324184f541aa5cce10350
-- prefer_performant_processors: 5d06e651d3b266eadd2a3eb0911d5efbaa5787111b185c1170ddbc327c95c8ee
-- processor_boost_mode_aggressive: 874e598d3dd8bd5d5bf169e4092ba8c53e307dd082d4b8b065c7b921d618c6ab
-- processor_cooling_policy_active: 0db510cb7e71ec3c06d1580ec42317705edbd8030f20fe00c2b590078a84d575
-- processor_energy_performance_preference: 8d41bcd0f939258c0e2fb21a2fcc55a3d9e53d45b7d7dca4e5014104b6be7555
-- qos_network_tweaks: becd42bc7586c7113371d6239c6b58b9f290c70bef9d5f66e7ff937926212439
+- prefer_performant_processors: 586291725e36a1e4e0d2d63b00dcd6beabc083c103ceb3dd8aef4b39a983eba3
+- processor_boost_mode_aggressive: db4d30961993c8e2c2e051eee100c871c1b9d16c04a2a65b3b7350e689e37dbf
+- processor_cooling_policy_active: 9bdbfd0c44e8c87bea205c79ac5c8f29576db6c19da11d2016982ff60451b275
+- processor_energy_performance_preference: c851037addc9010b14d4e28795ab223c52da5f28c37278cf787709ae4722a149
+- qos_network_tweaks: fa6f23d21090b862571390d127ff5fef61740fa89acc92d12b46c9fad54a601f
 - rebuild_font_cache: cfdea86e7203a903264179fd7662536e3798d7b1ec11c8018e39cffbc23b70d0
 - rebuild_icon_cache: 0387ed08de9526aba5556f343c41ecc85f5d4909094f053849a34108d7b3bb5a
 - rebuild_search_index: d1e3cb78b6f5a48f623f637b3b958be7af6a9b2ed51233c44c5eec4a495ab77d
 - rebuild_thumbnails_cache: 2b956a44ea794b5da6f40d2be09ac2683d8533d6fa1a6004c4a2cd7690b05573
 - reduce_background_input_hooks: 848525bb92cdba9a61d12e721718ac48cf9f09c2a1ebe448799d2705f83f24f9
 - release_ip_config: 50174b2d8440481ebae6639596337ad14c5a139815836a3e222f38797e113f04
-- remove_clipchamp: bc308aa6ce4584a72290319190a0b592e2a5b8f86bda4f59f67e4973da8b9787
+- remove_clipchamp: 75ca6b0dc2c3854d73a190d39cf2ccfe8c28d19386065e3bc50d79314f21742a
 - remove_legacy_microsoft_apps_pack: 714d5346b18b6d1c5d09a5833a6192086c831ccbead3d2c13c049579b23793fd
-- remove_news_weather_widgets_pack: 52047399ee85ba2068c26d4dc0e961879e7c9448e9d07016e6612b1de775b93a
-- remove_teams_personal: 64d0dcd7ad505ec18f433c65fdaf39c99fed7e9b4789cc99b30f9308308cf7c9
-- remove_xbox_apps: 997ba81b8c69fded5e90db1f7c82ca94456e097abb3cd66b0ecd486a600e10f4
+- remove_news_weather_widgets_pack: 82bbcd91dadf8779c66df2d416246e4241f63bd482d14f16dbc51de375218a5c
+- remove_teams_personal: a5022d8c493830842907b2d0fd1f48acc655805e34782dedc5f6f7b88e51385a
+- remove_xbox_apps: 96b8ac7ea62c84c20ef9015438bd6512b40df89a61b5f0bf052ee3fd8812acec
 - renew_ip_config: 4686ebaa82105d86e1834d1452f595dd0ed292f00cce867507df89ff62568523
 - repair_print_spooler: 24a23ed628f858e583312b407e304acf606e27f9d6a28b6dd13340e3b6356f0b
 - reset_tcp_ip_stack: b07b5b3e5b9106d0877b27207d8fc0971730716c81e81be02b451fe77bf993f1
 - reset_winsock: d1ad1fd2c5532258ec6b84e18f37145cd343ab123eda70f9b0ec2f9a92d42941
 - restart_audio_services: a24541d072816e1ee6b42597fca9bfea15ddfb3419ede74b3772ad0134662507
 - restart_explorer: e9eabe4cf6f3db1f53fece23bc68871df8c29a7a7dffdefa4d3a3b96dd972a19
-- restore_default_network_latency_profile: b9fbcef2704dfcbb999441bd349e29cd88c4bcdf4a9a3041f001f1cf894d3bf5
+- restore_default_network_latency_profile: edceeae2dd21ecfd440be04cdb1c2daa7061dfa826f47ad3d2bca531e29b379a
 - rin_dism_checkhealth: 40d1dd056006f001baf81c8e00fff568bb652a847d53a0e8ce82a17fede25884
 - run_defender_quickscan: 71efabd670efef310700c97e4ca3838d2bc42cfe9c1d2a3f859f12af74f875d0
 - run_dism_restorehealth: 36a1ec891fda942a3816f43015438535d7bb8eaf84b6a90df841c6e88e9dfa49
 - run_sfc_scan: 36bbbddb741912b61911afd3fc4c930637950909e4062ea2da1d61eac9e7f228
 - run_windows_update_troubleshooter: fba8aec23f90161e9fcc5098f697b4eb7e5470ced2ef71b283280a00e8bcc526
-- set_active_hours_for_gaming: 9954ca8a45bf790364b514698f7d51790449948b7a4f7b4772c21f65943cfe32
-- set_dns_provider: 47f1eba49c2a2d156d64fde0683799f03e686702d7142e968c729fa5eacfc93f
-- set_gaming_network_responsiveness: 555cb866754317286c40b9853fbbf9cb4bfebca02087515190433c12fea9f07d
+- set_active_hours_for_gaming: 9a38dd07634ba030a2b3727ddb194c0bb09755173e336c25dd46840ecc3e2bd9
+- set_dns_provider: 4a213fd0af36c33b2ba5f3de9564ba3d7c00341c2ad01dde7f2da3493ec0015e
+- set_gaming_network_responsiveness: 09de93e841d40bbaff87abf66b713ff0738f0ac6ec33e5c394a3e94d3de06704
 - set_mmcss_gaming_priority: d9682bacd3532395889e6531f3306b724281cfaaf8a7fede30c7857702918f48
-- set_tcp_auto_tuning_level: 42e1813d507423d035d034cf2295b62d479365129ed7f281a47b12de59cf94d2
-- set_threaded_dpc_processing: 45ffaa5d38323e8688dce50a85ccf0d3691a232cf06081363a224230d1021016
-- set_timer_resolution: e5944bac9c8c56fbef0200c7c4e337805e8cbc9cc2234cbda57be8a1b3418245
-- tcp_low_latency_acks: 5c3daa0c33eb6661dd607928090b1b4de46899ec4939c6402336e53e7ea9f201
+- set_tcp_auto_tuning_level: 86a6ca1763ad61e62a8d7ffd8e4f982274f59db364651ef4bfdf1e60c6a2c2bc
+- set_threaded_dpc_processing: 404ae73f050c8723948cf04c10bdfc8643765c9a3ad7e9af411c732085349b7f
+- set_timer_resolution: f531a86038094cb01ad03006909799af7fb8f0aa6a2d014086a4d18fff410489
+- tcp_low_latency_acks: 314b57f7a287d4bad577c7adde570d381edf74f5da980bdacf4bdcba6dab6be1
 - tsc_sync_policy_enhanced: 11a7b826335d2f2e56f8c4526abdb313851f0a8d158bd7f5defe53395468e424
 - update_defender_signatures: 2337de56b30a6b7d10c18af493d8d73fe7fdf2b7d25d5bfd30802117d06c503d
 - use_legacy_boot_menu: 1ff39888995ce5b0b6b95bc842ddea96921df2b8fb5bb5b7e341c083aa5aa821
-- windows_fast_startup: 9de01af4135aa0c2a344aa2df3ac6af2662a9abed12a76aec1677866af248d03
-- windows_game_mode: 39313cd44751d8b6363d0dd13dd2253fd4f29f8bba1ae5226fe56d24757e7cd7
+- windows_fast_startup: 365b7c765e7b2977de1f46714f238a4f7760fa07bb5add9fc6c90f1210303d91
+- windows_game_mode: 687a3c358c003922891a9b3f8630dbc976d75ae5f7a7bb5ad99e759f911604b5
 - xbox_services: 340a66bb63a4bd96762cf01743c3eb39c42a1404a87b25a043bc798f4bd18f23

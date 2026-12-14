@@ -40,6 +40,7 @@ function Get-TargetAdapters {
     )
   }
   catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return @()
   }
 }
@@ -64,6 +65,7 @@ function Get-Value([string]$Path, [string]$Name) {
     return (Get-ItemProperty -Path $Path -Name $Name -ErrorAction Stop).$Name
   }
   catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return $null
   }
 }
@@ -206,7 +208,7 @@ try {
       $adapters = Get-TargetAdapters
 
       if (@($adapters).Count -eq 0) {
-        Out-Result "Disabled" "No active physical network adapters detected."
+        Out-Result 'Unsupported' "No active physical network adapters detected."
         exit 0
       }
 

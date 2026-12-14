@@ -37,6 +37,7 @@ function Get-TargetAdapters {
         )
     }
     catch {
+        if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
         return @()
     }
 }
@@ -90,7 +91,7 @@ try {
             $rssAdapters = Get-RssSupportedAdapters
 
             if (@($rssAdapters).Count -eq 0) {
-                Out-Result 'Disabled' 'No supported physical network adapters with RSS support were detected.'
+                Out-Result 'Unsupported' 'No supported physical network adapters with RSS support were detected.'
                 break
             }
 

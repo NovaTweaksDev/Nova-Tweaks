@@ -1881,40 +1881,60 @@ function GameModePanel({ active = false, onRuntimeStatusChange, canUsePremium = 
 
   async function refreshPresetState() {
     const runId = ++presetStateRefreshRunRef.current;
+    let sessionActive = false;
     try {
       const persisted = await window.desktopApi?.getGameModeState?.();
       const background = await window.desktopApi?.getGameModeBackgroundState?.();
       if (runId !== presetStateRefreshRunRef.current) return false;
+      // Enabled describes the requested session, not unanimous tweak success.
+      // Preparation alone cannot enable a session; recovery still takes priority.
+      sessionActive = Boolean(persisted?.ok && persisted.state?.active &&
+        persisted.state?.restoreSnapshot?.length && background?.ok &&
+        ['prepared', 'active', 'partial'].includes(background.state?.phase));
       setPresetNeedsRestore(Boolean(persisted?.state?.restoreSnapshot?.length || background?.state?.pendingRestore));
       if (persisted?.state?.restoreSnapshot?.length || background?.state?.pendingRestore) {
-        if (['partial', 'recovery_required'].includes(background?.state?.phase)) {
+        if (['partial', 'recovery_required'].includes(background?.state?.phase) ||
+          (sessionActive && background?.state?.phase === 'prepared')) {
           setPresetTone('warning');
-          setPresetMessage(background.state.phase === 'partial'
-            ? formatBackgroundIncomplete(background.state, t)
-            : t('gameMode.preset.background.recovery'));
+          setPresetMessage(background.state.phase === 'recovery_required'
+            ? t('gameMode.preset.background.recovery')
+            : formatBackgroundIncomplete(background.state, t));
         }
       }
       const result = await loadPresetCatalog();
       if (runId !== presetStateRefreshRunRef.current) return false;
       if (!result.ok) {
-        setPresetActive(false);
-        return false;
+        setPresetActive(sessionActive);
+        if (sessionActive) {
+          setPresetTone('warning');
+          setPresetMessage(t('gameMode.preset.loadFailed', { code: result.code }));
+        }
+        return sessionActive;
       }
 
       const resolvedTweaks = resolvePresetTweaks(result.tweaks);
       const statefulTweaks = resolvedTweaks.filter(({ presetDefinition }) => presetDefinition.stateful !== false);
-      const hasAllTweaks = resolvedTweaks.every((entry) => Boolean(entry.tweak));
-      const allTweaksActive =
-        hasAllTweaks &&
-        !['prepared', 'recovery_required'].includes(background?.state?.phase) &&
-        !(background?.state?.entries || []).some((entry) => entry.code && entry.code !== 'ALREADY_DISABLED') &&
-        statefulTweaks.every(({ tweak, presetDefinition }) => isPresetTweakActive(tweak, presetDefinition));
+      const inactiveTweaks = statefulTweaks.filter(({ tweak, presetDefinition }) => !isPresetTweakActive(tweak, presetDefinition));
+      if (sessionActive && inactiveTweaks.length) {
+        setPresetTone('warning');
+        setPresetMessage([
+          t('gameMode.preset.appliedSimple'),
+          t('gameMode.preset.failedTweaks', { names: inactiveTweaks.map(({ tweak, presetDefinition }) => tweak?.name || presetDefinition.label || presetDefinition.id).join(', ') }),
+          background.state.phase === 'partial' ? formatBackgroundIncomplete(background.state, t) : ''
+        ].filter(Boolean).join(' '));
+      }
 
-      setPresetActive(allTweaksActive);
-      return allTweaksActive;
+      setPresetActive(sessionActive);
+      return sessionActive;
     } catch (_error) {
-      if (runId === presetStateRefreshRunRef.current) setPresetActive(false);
-      return false;
+      if (runId === presetStateRefreshRunRef.current) {
+        setPresetActive(sessionActive);
+        if (sessionActive) {
+          setPresetTone('warning');
+          setPresetMessage(t('gameMode.preset.loadFailed', { code: 'LOAD_FAILED' }));
+        }
+      }
+      return sessionActive;
     }
   }
 
@@ -2151,12 +2171,16 @@ function GameModePanel({ active = false, onRuntimeStatusChange, canUsePremium = 
       const backgroundManaged = !shouldDisablePreset || restoreSnapshot.some((entry) => entry.id === 'xbox_services' && entry.backgroundManaged === true);
       let backgroundResult;
       async function runBackground(action) {
-        let result = await action();
-        if (['ADMIN_REQUIRED', 'ADMIN_BROKER_APPROVAL_REQUIRED'].includes(result?.code) && window.desktopApi?.requestAdminAccess) {
-          const approval = await window.desktopApi.requestAdminAccess({ reason: 'game-mode-background' });
-          result = approval?.ok ? await action() : approval;
+        try {
+          let result = await action();
+          if (['ADMIN_REQUIRED', 'ADMIN_BROKER_APPROVAL_REQUIRED'].includes(result?.code) && window.desktopApi?.requestAdminAccess) {
+            const approval = await window.desktopApi.requestAdminAccess({ reason: 'game-mode-background' });
+            result = approval?.ok ? await action() : approval;
+          }
+          return result;
+        } catch (error) {
+          return { ok: false, code: error?.code || 'GAME_MODE_BACKGROUND_FAILED' };
         }
-        return result;
       }
       if (shouldDisablePreset) {
         // Restore services even if loading or restoring the old preset fails.
@@ -2269,18 +2293,23 @@ function GameModePanel({ active = false, onRuntimeStatusChange, canUsePremium = 
           progress: index / progressTotal,
           steps: progressSteps
         });
-        const result = await executeRemoteTweak({
-          id: tweak.id,
-          targetState,
-          params: executionParams,
-          timeoutMs: 60000
-        });
+        let result;
+        try {
+          result = await executeRemoteTweak({
+            id: tweak.id,
+            targetState,
+            params: executionParams,
+            timeoutMs: 60000
+          });
+        } catch (error) {
+          result = { ok: false, code: error?.code || 'TWEAK_EXECUTION_FAILED' };
+        }
 
         if (!result?.ok) {
           failedTweaks.push(tweak.name || presetDefinition.label || presetDefinition.id);
         }
         progressSteps = progressSteps.map((step, stepIndex) => stepIndex === index
-          ? { ...step, status: result?.ok ? 'success' : 'error' }
+          ? { ...step, status: result?.ok ? 'success' : 'warning' }
           : step);
         onRuntimeStatusChange?.({
           id: 'game-mode:preset',
@@ -2292,7 +2321,7 @@ function GameModePanel({ active = false, onRuntimeStatusChange, canUsePremium = 
         });
       }
 
-      if (!shouldDisablePreset && failedTweaks.length === 0) {
+      if (!shouldDisablePreset) {
         onRuntimeStatusChange?.({ id: 'game-mode:preset', label: t('nav.gameMode'), message: t('gameMode.preset.background.running'), status: 'running', progress: tweaksToApply.length / progressTotal, steps: progressSteps });
         backgroundResult = await runBackground(() => window.desktopApi.applyGameModeBackground());
       }
@@ -2303,8 +2332,8 @@ function GameModePanel({ active = false, onRuntimeStatusChange, canUsePremium = 
             id: `service:${entry.name}`,
             label: `${entry.name}: ${entry.code ? t(`gameMode.preset.background.reason.${entry.code}`, { defaultValue: t('gameMode.preset.background.reason.unknown') }) : t(`gameMode.preset.background.service.${entry.phase}`)}`,
             status: entry.code && entry.code !== 'ALREADY_DISABLED'
-              ? entry.phase === 'skipped' ? 'warning' : 'error'
-              : entry.phase === 'changed' || entry.phase === 'restored' || entry.code === 'ALREADY_DISABLED' ? 'success' : 'error'
+              ? 'warning'
+              : entry.phase === 'changed' || entry.phase === 'restored' || entry.code === 'ALREADY_DISABLED' ? 'success' : 'warning'
           })),
           ...(shouldDisablePreset ? [] : backgroundResult.state?.apps || []).map((entry) => ({
             id: `app:${entry.pid || entry.name}`,
@@ -2314,60 +2343,50 @@ function GameModePanel({ active = false, onRuntimeStatusChange, canUsePremium = 
         ];
         progressSteps = [...progressSteps, ...backgroundSteps];
         if (!backgroundResult.ok) {
-          if (backgroundResult.code === 'GAME_MODE_BACKGROUND_PARTIAL') {
+          if (['GAME_MODE_BACKGROUND_PARTIAL', 'GAME_MODE_RESTORE_INCOMPLETE'].includes(backgroundResult.code)) {
             backgroundWarning = formatBackgroundIncomplete(backgroundResult.state, t, shouldDisablePreset);
           } else {
-            failedTweaks.push(t('gameMode.preset.background.failed', { code: backgroundResult.code || 'UNKNOWN' }));
+            backgroundWarning = t('gameMode.preset.background.failed', { code: backgroundResult.code || 'UNKNOWN' });
+          }
+          if (!backgroundSteps.some((step) => step.status === 'warning')) {
+            progressSteps = [...progressSteps, { id: 'background', label: backgroundWarning, status: 'warning' }];
           }
         }
       }
 
-      let verifiedActive = false;
-      if (shouldDisablePreset && failedTweaks.length === 0) {
-        setPresetActive(false);
-      } else {
-        verifiedActive = await refreshPresetState();
-      }
-      if (!shouldDisablePreset && !verifiedActive && failedTweaks.length === 0) {
-        failedTweaks.push(t('gameMode.preset.statusLabel'));
-      }
-
-      if (failedTweaks.length > 0) {
-        // Preserve the original snapshot, including after a partial activation.
-        setPresetActive(false);
-        await persistPresetState({ active: false, restoreSnapshot });
-        setPresetTone('warning');
-        const failureMessage = [t(shouldDisablePreset ? 'gameMode.preset.disableFailedTweaks' : 'gameMode.preset.failedTweaks', { names: failedTweaks.join(', ') }), backgroundWarning].filter(Boolean).join(' ');
-        setPresetMessage(failureMessage);
-        onRuntimeStatusChange?.({
-          id: 'game-mode:preset',
-          label: t('nav.gameMode'),
-          message: failureMessage,
-          status: 'error',
-          progress: 1,
-          steps: progressSteps
-        });
-        return;
-      }
-
-      if (shouldDisablePreset && !backgroundWarning) {
-        const saved = await persistPresetState({ active: false, restoreSnapshot: [] });
-        if (!saved?.ok) throw new Error('Game Mode state persistence failed');
-      } else {
-        const saved = await persistPresetState({ active: !shouldDisablePreset && verifiedActive, restoreSnapshot });
-        if (!saved?.ok) throw new Error('Game Mode state persistence failed');
-      }
-      setPresetTone(backgroundWarning ? 'warning' : 'success');
-      setPresetMessage(backgroundWarning);
+      const hasAppliedSteps = progressSteps.slice(0, tweaksToApply.length).some((step) => step.status === 'success') ||
+        backgroundResult?.ok === true ||
+        backgroundResult?.state?.entries?.some((entry) => entry.phase === 'changed') ||
+        backgroundResult?.state?.apps?.some((entry) => entry.status === 'closed');
+      const nextActive = !shouldDisablePreset && Boolean(hasAppliedSteps);
+      const warningMessage = [
+        failedTweaks.length ? t(shouldDisablePreset ? 'gameMode.preset.disableFailedTweaks' : 'gameMode.preset.failedTweaks', { names: failedTweaks.join(', ') }) : '',
+        backgroundWarning
+      ].filter(Boolean).join(' ');
+      // Keep every original state until all restoration work has completed.
+      const saved = await persistPresetState({
+        active: nextActive,
+        restoreSnapshot: shouldDisablePreset && !warningMessage ? [] : restoreSnapshot
+      });
+      if (!saved?.ok) throw new Error('Game Mode state persistence failed');
+      setPresetActive(nextActive);
+      const completionMessage = warningMessage
+        ? [nextActive && !backgroundWarning ? t('gameMode.preset.appliedSimple') : '', warningMessage].filter(Boolean).join(' ')
+        : '';
+      setPresetTone(warningMessage ? 'warning' : 'success');
+      setPresetMessage(completionMessage);
       onRuntimeStatusChange?.({
         id: 'game-mode:preset',
         label: t('nav.gameMode'),
-        message: backgroundWarning || (backgroundResult?.state ? t('gameMode.preset.background.summary', {
-          services: backgroundResult.state.entries.filter((entry) => entry.phase === (shouldDisablePreset ? 'restored' : 'changed')).length,
-          apps: shouldDisablePreset ? 0 : backgroundResult.state.apps.filter((entry) => entry.status === 'closed').length,
-          seconds: ((Date.now() - operationStartedAt) / 1000).toFixed(1)
-        }) : t(shouldDisablePreset ? 'gameMode.preset.disabledSimple' : 'gameMode.preset.appliedSimple')),
-        status: backgroundWarning ? 'warning' : 'success',
+        message: completionMessage || [
+          t(shouldDisablePreset ? 'gameMode.preset.disabledSimple' : 'gameMode.preset.appliedSimple'),
+          backgroundResult?.state ? t('gameMode.preset.background.summary', {
+            services: backgroundResult.state.entries.filter((entry) => entry.phase === (shouldDisablePreset ? 'restored' : 'changed')).length,
+            apps: shouldDisablePreset ? 0 : backgroundResult.state.apps.filter((entry) => entry.status === 'closed').length,
+            seconds: ((Date.now() - operationStartedAt) / 1000).toFixed(1)
+          }) : ''
+        ].filter(Boolean).join(' '),
+        status: warningMessage ? 'warning' : 'success',
         progress: 1,
         steps: progressSteps
       });

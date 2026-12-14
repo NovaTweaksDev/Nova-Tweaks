@@ -24,6 +24,7 @@ function Get-RegistryDword([string]$Path,[string]$PropertyName) {
     return [int]$item.$PropertyName
   }
   catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return $null
   }
 }

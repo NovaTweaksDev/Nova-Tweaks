@@ -59,6 +59,7 @@ function Get-TargetAdapters {
         )
     }
     catch {
+        if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
         return @()
     }
 }
@@ -174,7 +175,7 @@ try {
             $properties = Get-TargetProperties
 
             if (@($properties).Count -eq 0) {
-                Out-Result 'Disabled' 'No supported Green Ethernet or adapter power-saving properties were detected.'
+                Out-Result 'Unsupported' 'No supported Green Ethernet or adapter power-saving properties were detected.'
                 break
             }
 

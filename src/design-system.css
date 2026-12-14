@@ -183,30 +183,46 @@ samp,
 }
 
 .nova-tweak-icon {
-  border-color: color-mix(in srgb, var(--category-accent) 20%, var(--border));
-  border-top-color: color-mix(in srgb, var(--category-accent) 30%, var(--border));
-  background: color-mix(in srgb, var(--category-accent) 5%, var(--nova-surface-2));
-  color: color-mix(in srgb, var(--category-accent) 80%, var(--text-primary));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 -1px 0 rgba(0, 0, 0, .1);
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--category-accent) 18%, var(--border));
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--category-accent) 3%, var(--nova-surface-1));
+  color: var(--category-accent);
   transition:
     background-color var(--motion-duration-fast) var(--motion-ease-standard),
     border-color var(--motion-duration-fast) var(--motion-ease-standard),
     color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
-.nova-tweak-icon.is-accented {
-  border-color: color-mix(in srgb, var(--category-accent) 32%, var(--border));
-  border-top-color: color-mix(in srgb, var(--category-accent) 42%, var(--border));
-  background: color-mix(in srgb, var(--category-accent) 8%, var(--nova-surface-2));
+.nova-tweak-icon::before,
+.nova-tweak-icon::after {
+  content: '';
+  position: absolute;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: solid currentColor;
+  pointer-events: none;
+}
+
+.nova-tweak-icon::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1.5px 0 0 1.5px;
+  border-top-left-radius: inherit;
+}
+
+.nova-tweak-icon::after {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 1.5px 1.5px 0;
+  border-bottom-right-radius: inherit;
 }
 
 .nova-tweak-row:hover .nova-tweak-icon,
 .nova-tweak-row:focus-within .nova-tweak-icon,
 .nova-tweak-row.is-selected .nova-tweak-icon {
-  border-color: color-mix(in srgb, var(--category-accent) 46%, var(--border));
-  border-top-color: color-mix(in srgb, var(--category-accent) 58%, var(--border));
-  background: color-mix(in srgb, var(--category-accent) 12%, var(--nova-surface-2));
-  color: color-mix(in srgb, var(--category-accent) 88%, var(--text-primary));
+  border-color: color-mix(in srgb, var(--category-accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--category-accent) 8%, var(--nova-surface-1));
 }
 
 .nova-tweak-row.is-selected {

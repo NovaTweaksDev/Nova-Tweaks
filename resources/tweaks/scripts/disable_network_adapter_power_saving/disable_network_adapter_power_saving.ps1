@@ -152,7 +152,7 @@ try {
         break
       }
 
-      Out-Result "Disabled" "No physical network adapter power-management entries were found." @{ matched = 0; disabled = 0; source = "none" }
+      Out-Result 'Unsupported' "No physical network adapter power-management entries were found." @{ matched = 0; disabled = 0; source = "none" }
     }
 
     'On' {

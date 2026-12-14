@@ -206,6 +206,7 @@ function Read-StateFile([string]$Path) {
   try {
     $raw = Get-Content -Path $Path -Raw -ErrorAction Stop
   } catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return $null
   }
 
@@ -216,6 +217,7 @@ function Read-StateFile([string]$Path) {
   try {
     return $raw | ConvertFrom-Json -ErrorAction Stop
   } catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return $null
   }
 }
@@ -252,6 +254,7 @@ function Get-DaemonProcess([psobject]$StatePayload) {
       if ($createdAt -gt $recordedAt) { return $null }
     }
   } catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return $null
   }
   return $process
@@ -351,9 +354,11 @@ function Get-ActiveState([string]$StatePath) {
 
   $process = Get-DaemonProcess $statePayload
   if (-not $process) {
-    $resolvedStopPath = Resolve-StopFilePath $statePayload.stopFile $statePayload.token
-    Remove-FileSafe $resolvedStatePath
-    Remove-FileSafe $resolvedStopPath
+    if ($State -ne 'Check') {
+      $resolvedStopPath = Resolve-StopFilePath $statePayload.stopFile $statePayload.token
+      Remove-FileSafe $resolvedStatePath
+      Remove-FileSafe $resolvedStopPath
+    }
     return $null
   }
 
@@ -522,7 +527,7 @@ $controlLockAcquired = $false
 
 try {
   Ensure-TimerInterop
-  Ensure-StorageRoot
+  if ($State -ne 'Check') { Ensure-StorageRoot }
 
   $controlMutex = New-Object System.Threading.Mutex($false, $ControlMutexName)
   $controlLockAcquired = $controlMutex.WaitOne(10000, $false)

@@ -64,6 +64,7 @@ function Get-GamingQosPolicies {
             )
         }
         catch {
+            if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
             return @()
         }
     }

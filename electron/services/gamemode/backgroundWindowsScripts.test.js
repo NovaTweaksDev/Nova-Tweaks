@@ -39,6 +39,53 @@ function Set-Service { param($Name,$StartupType,$ErrorAction) $global:fake.Start
   assert.equal(conflict.code, 'SERVICE_STATE_CONFLICT');
 });
 
+test('DPS restoration skips unchanged protected settings and still starts the service', { skip: process.platform !== 'win32' }, async () => {
+  let script;
+  const expected = { startType: 'Automatic', status: 'Stopped', delayed: false };
+  const target = { ...expected, status: 'Running' };
+  await createBackgroundServiceControl({ execute: (_file, args, _options, done) => { script = args.at(-1); done(null, '{}'); } })({ action: 'restore', name: 'DPS', expected, target });
+  const mocks = String.raw`
+$global:fake = [pscustomobject]@{ Name='DPS'; StartType='Automatic'; Status='Stopped'; DependentServices=@() }
+$global:fake | Add-Member ScriptMethod WaitForStatus { param($state,$timeout) if ($this.Status -ne $state) { throw 'Wrong state' } }
+function Get-Service { param($Name,$ErrorAction) return $global:fake }
+function Get-ItemProperty { param($LiteralPath) return [pscustomobject]@{DelayedAutoStart=0} }
+function Set-ItemProperty { param($LiteralPath,$Name,$Type,$Value) throw 'Protected registry key' }
+function Stop-Service { param($Name,$ErrorAction,[switch]$NoWait) throw 'Unexpected stop' }
+function Start-Service { param($Name,$ErrorAction) $global:fake.Status='Running' }
+function Set-Service { param($Name,$StartupType,$ErrorAction) throw 'Unexpected startup change' }
+`;
+  // Reproduce the old unconditional write without touching a real service.
+  const oldBehavior = script.replace('if ($afterStartup.delayed -ne $target.delayed)', 'if ($true)');
+  assert.equal(run(mocks + oldBehavior).code, 'SERVICE_CHANGE_FAILED');
+  const result = run(mocks + script);
+  assert.equal(result.ok, true);
+  assert.equal(result.state.status, 'Running');
+  assert.equal(result.state.startType, 'Automatic');
+  assert.equal(result.state.delayed, false);
+});
+
+test('service restoration still restores a delayed-start flag reset by a startup-type change', { skip: process.platform !== 'win32' }, async () => {
+  let script;
+  const expected = { startType: 'Disabled', status: 'Stopped', delayed: true };
+  const target = { ...expected, startType: 'Automatic', status: 'Running' };
+  await createBackgroundServiceControl({ execute: (_file, args, _options, done) => { script = args.at(-1); done(null, '{}'); } })({ action: 'restore', name: 'WSearch', expected, target });
+  const mocks = String.raw`
+$global:delayed = 1
+$global:fake = [pscustomobject]@{ Name='WSearch'; StartType='Disabled'; Status='Stopped'; DependentServices=@() }
+$global:fake | Add-Member ScriptMethod WaitForStatus { param($state,$timeout) if ($this.Status -ne $state) { throw 'Wrong state' } }
+function Get-Service { param($Name,$ErrorAction) return $global:fake }
+function Get-ItemProperty { param($LiteralPath) return [pscustomobject]@{DelayedAutoStart=$global:delayed} }
+function Set-ItemProperty { param($LiteralPath,$Name,$Type,$Value) $global:delayed=$Value }
+function Stop-Service { param($Name,$ErrorAction,[switch]$NoWait) throw 'Unexpected stop' }
+function Start-Service { param($Name,$ErrorAction) $global:fake.Status='Running' }
+function Set-Service { param($Name,$StartupType,$ErrorAction) $global:fake.StartType=$StartupType; $global:delayed=0 }
+`;
+  const result = run(mocks + script);
+  assert.equal(result.ok, true);
+  assert.equal(result.state.delayed, true);
+  assert.equal(result.state.status, 'Running');
+});
+
 test('generated app close script rejects PID reuse and other owners, handles refusals and shares one deadline', { skip: process.platform !== 'win32' }, async () => {
   let script;
   const targets = [201, 202, 203, 204, 205, 206].map((pid) => ({ pid, startTime: 'original', executablePath: 'C:\\Apps\\browser.exe', ownerSid: 'OWN' }));

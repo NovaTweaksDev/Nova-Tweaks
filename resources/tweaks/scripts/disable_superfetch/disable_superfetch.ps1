@@ -15,9 +15,13 @@ function Out-Result([string]$status, [string]$message = "") {
 try {
   switch ($State) {
     'Check' {
-      $svc = Get-CimInstance Win32_Service -Filter "Name='SysMain'"
-      if (-not $svc) { throw "Service 'SysMain' not found." }
-      if ($svc.StartMode -eq 'Disabled') { Out-Result "Enabled" } else { Out-Result "Disabled" }
+      $registryPath = 'HKLM:\SYSTEM\CurrentControlSet\Services\SysMain'
+      if (-not (Test-Path -LiteralPath $registryPath)) {
+        Out-Result 'Unsupported' "Service 'SysMain' is not installed on this device."
+        break
+      }
+      $startValue = (Get-ItemProperty -LiteralPath $registryPath -Name Start -ErrorAction Stop).Start
+      if ([int]$startValue -eq 4) { Out-Result "Enabled" } else { Out-Result "Disabled" }
     }
     'On' {
       Stop-Service SysMain -Force -ErrorAction Stop

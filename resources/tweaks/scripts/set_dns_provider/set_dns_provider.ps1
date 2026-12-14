@@ -94,6 +94,7 @@ function Get-TargetAdapters {
       )
     }
     catch {
+      if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
       return @()
     }
   }
@@ -119,6 +120,7 @@ function Get-AdapterNameServerValue($Adapter) {
 
     $rawValue = $nameServerProperty.Value
   } catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return $null
   }
 
@@ -202,6 +204,7 @@ function Get-AdapterDnsServerAddresses($Adapter) {
     return @(Split-ServerAddresses $dnsObject.ServerAddresses)
   }
   catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return @()
   }
 }
@@ -288,7 +291,7 @@ try {
     'Check' {
       $adapters = Get-TargetAdapters
       if (@($adapters).Count -eq 0) {
-        Out-Result 'Disabled' 'No active physical adapters detected.'
+        Out-Result 'Unsupported' 'No active physical adapters detected.'
         break
       }
 

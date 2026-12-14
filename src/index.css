@@ -2781,7 +2781,6 @@ html[data-reduced-motion='true'] .app-sidebar-support-embers {
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
   }
 
   .tweak-detail-name {
@@ -3024,6 +3023,10 @@ html[data-reduced-motion='true'] .app-sidebar-support-embers {
     --toast-tone: var(--warning);
   }
 
+  .nova-toast--operation-mixed {
+    --toast-tone: var(--text-muted);
+  }
+
   .nova-toast--loading,
   .nova-toast--info {
     --toast-tone: var(--nova-info);
@@ -3110,7 +3113,7 @@ html[data-reduced-motion='true'] .app-sidebar-support-embers {
   }
 
   .nova-toast-progress__steps li[data-status='success'] {
-    color: var(--text-secondary);
+    color: var(--success);
   }
 
   .nova-toast-progress__steps li[data-status='error'] {
@@ -3127,7 +3130,7 @@ html[data-reduced-motion='true'] .app-sidebar-support-embers {
     height: 1rem;
     align-items: center;
     justify-content: center;
-    color: var(--toast-tone);
+    color: inherit;
   }
 
   .nova-toast-progress__step-icon svg {

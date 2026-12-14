@@ -69,6 +69,7 @@ function Get-Value([string]$Path, [string]$Name) {
     return (Get-ItemProperty -Path $Path -Name $Name -ErrorAction Stop).$Name
   }
   catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return $null
   }
 }

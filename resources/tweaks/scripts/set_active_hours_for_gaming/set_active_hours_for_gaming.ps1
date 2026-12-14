@@ -53,6 +53,7 @@ function Get-RegistryValue([string]$Name) {
     return (Get-ItemProperty -Path $RegistryPath -Name $Name -ErrorAction Stop).$Name
   }
   catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return $null
   }
 }

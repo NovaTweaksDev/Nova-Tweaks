@@ -1,19 +1,19 @@
 const CATEGORY_ACCENTS = {
-  performance: '#5F97CF',
-  system: '#C7777E',
-  network: '#55AAB8',
-  appearance: '#55A994',
-  privacy: '#67A766',
-  security: '#67A766',
-  apps: '#6397D4',
-  backup: '#5F97CF',
-  settings: '#5F97CF',
-  debloat: '#C59A55',
-  boot: '#C47F58',
-  startup: '#C47F58',
-  advanced: '#9878C8',
-  latency: '#9878C8',
-  hardware: '#748BD0'
+  performance: '#69A7EA',
+  system: '#F46F83',
+  network: '#35CBE0',
+  appearance: '#58BEA4',
+  privacy: '#74BE72',
+  security: '#74BE72',
+  apps: '#70A9ED',
+  backup: '#69A7EA',
+  settings: '#69A7EA',
+  debloat: '#F2B64D',
+  boot: '#F79458',
+  startup: '#F79458',
+  advanced: '#B47CF5',
+  latency: '#B47CF5',
+  hardware: '#7598FF'
 };
 
 const CATEGORY_ALIASES = {
@@ -31,7 +31,7 @@ const CATEGORY_ALIASES = {
   'ui / background': 'appearance'
 };
 
-export const FALLBACK_CATEGORY_ACCENT = '#5F97CF';
+export const FALLBACK_CATEGORY_ACCENT = '#69A7EA';
 
 export function normalizeCategoryAccentKey(category) {
   return String(category || '')

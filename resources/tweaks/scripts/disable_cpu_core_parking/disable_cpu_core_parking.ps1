@@ -18,24 +18,36 @@ $CORE_PARK_MIN = "0cc5b647-c1df-4637-891a-dec35c318583"
 # ================= Helpers =================
 
 function Get-CoreParking {
-
-  $out = powercfg -query SCHEME_CURRENT $SUB_PROCESSOR $CORE_PARK_MIN | Out-String
-
-  $match = [regex]::Match($out,'Current AC Power Setting Index:\s+0x([0-9a-f]+)','IgnoreCase')
-
-  if ($match.Success) {
-    return [convert]::ToInt32($match.Groups[1].Value,16)
+  $output = @(powercfg -query SCHEME_CURRENT $SUB_PROCESSOR $CORE_PARK_MIN)
+  $queryExitCode = $LASTEXITCODE
+  if ($queryExitCode -in @(2, 87)) {
+    if ($State -eq 'Check') {
+      Out-Result 'Unsupported' 'This power setting is not available on the current device or power plan.'
+      exit 0
+    }
+    throw 'This power setting is not available on the current device or power plan.'
   }
-
-  throw "Unable to determine Core Parking value."
+  if ($queryExitCode -ne 0) { throw "Power setting query failed (exit code $queryExitCode)." }
+  # The final two hexadecimal values are AC/DC indices in every Windows language.
+  $values = @($output | ForEach-Object {
+    if ($_ -match '0x([0-9a-fA-F]+)\s*$') { [Convert]::ToUInt32($Matches[1], 16) }
+  })
+  if ($values.Count -lt 2) { throw 'Power setting query returned no complete AC/DC indices.' }
+  [PSCustomObject]@{ AC = $values[-2]; DC = $values[-1] }
 }
 
 function Set-CoreParking([int]$Value) {
+  [void](Get-CoreParking)
 
   powercfg -setacvalueindex SCHEME_CURRENT $SUB_PROCESSOR $CORE_PARK_MIN $Value | Out-Null
+
+  if ($LASTEXITCODE -ne 0) { throw "Power setting change failed (exit code $LASTEXITCODE)." }
   powercfg -setdcvalueindex SCHEME_CURRENT $SUB_PROCESSOR $CORE_PARK_MIN $Value | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "Power setting change failed (exit code $LASTEXITCODE)." }
 
   powercfg -setactive SCHEME_CURRENT | Out-Null
+
+  if ($LASTEXITCODE -ne 0) { throw "Power setting change failed (exit code $LASTEXITCODE)." }
 }
 
 # ================= Execution =================
@@ -48,7 +60,7 @@ try {
 
       $value = Get-CoreParking
 
-      if ($value -eq 100) {
+      if (($value.AC -eq 100) -and ($value.DC -eq 100)) {
         Out-Result "Enabled"
       }
       else {

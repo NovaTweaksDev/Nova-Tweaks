@@ -94,7 +94,7 @@ try {
         Out-Result "Enabled"
       }
       elseif ($eeeState -eq "Unavailable") {
-        Out-Result "Disabled" "No Energy Efficient Ethernet property found."
+        Out-Result 'Unsupported' "No Energy Efficient Ethernet property found."
       }
       else {
         Out-Result "Disabled"

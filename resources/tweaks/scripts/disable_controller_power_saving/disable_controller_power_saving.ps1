@@ -15,13 +15,16 @@ function Out-Result([string]$status, [string]$message = "") {
 function Get-ControllerCandidates {
   $devices = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object {
     $name = $_.FriendlyName
-    $name -and (
-      $name -match 'controller' -or
-      $name -match 'xbox' -or
-      $name -match 'gamepad' -or
-      $name -match 'wireless controller' -or
-      $name -match 'hid-compliant game controller'
-    )
+    # Do not match generic USB, storage or network "controllers".
+    $gameName = $name -and $name -match 'xbox|gamepad|wireless controller|game controller'
+    $gameUsage = $false
+    if ($_.Class -eq 'HIDClass') {
+      $ids = Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName 'DEVPKEY_Device_CompatibleIds' -ErrorAction SilentlyContinue
+      if ($ids) {
+        $gameUsage = @($ids.Data | Where-Object { $_ -match '^HID_DEVICE_(SYSTEM_GAME|UP:0001_U:000[45])$' }).Count -gt 0
+      }
+    }
+    $gameName -or $gameUsage
   }
 
   $devices | Sort-Object InstanceId -Unique
@@ -63,12 +66,12 @@ try {
   switch ($State) {
 
     'Check' {
-      $entries = Get-PowerManagedControllerValues
+      $entries = @(Get-PowerManagedControllerValues)
 
       if (-not $entries -or $entries.Count -eq 0) {
-        Out-Result "Disabled" "No supported controller power-management entries found"
+        Out-Result "Unsupported" "No supported controller power-management entries found"
       }
-      elseif (($entries | Where-Object { $_.Value -ne 0 }).Count -eq 0) {
+      elseif (@($entries | Where-Object { $_.Value -ne 0 }).Count -eq 0) {
         Out-Result "Enabled"
       }
       else {
@@ -77,7 +80,7 @@ try {
     }
 
     'On' {
-      $entries = Get-PowerManagedControllerValues
+      $entries = @(Get-PowerManagedControllerValues)
 
       if (-not $entries -or $entries.Count -eq 0) {
         Out-Result "Error" "No supported controller power-management entries found"
@@ -92,7 +95,7 @@ try {
     }
 
     'Off' {
-      $entries = Get-PowerManagedControllerValues
+      $entries = @(Get-PowerManagedControllerValues)
 
       if (-not $entries -or $entries.Count -eq 0) {
         Out-Result "Error" "No supported controller power-management entries found"

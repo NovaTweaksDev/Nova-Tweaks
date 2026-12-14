@@ -917,6 +917,10 @@
   },
   "tweaks": {
     "stateCheck": {
+      "adminRequired": "Administrator access required",
+      "unavailableShort": "Unavailable",
+      "unavailable": "Not available on this device",
+      "default": "Windows default",
       "failed": "Status unknown – check failed",
       "checking": "Checking status…",
       "retry": "Check again",
@@ -1111,6 +1115,11 @@
       "backupBeforeApplyCreated": "Backup created before applying tweak."
     },
     "technical": {
+      "scriptTitle": "PowerShell script",
+      "scriptLoading": "Loading script…",
+      "scriptUnavailable": "The script could not be loaded. Restart Nova if it was updated.",
+      "expandScript": "Show full script",
+      "collapseScript": "Show first 5 lines",
       "warnings": "Warnings",
       "technicalDetails": "Technical Details",
       "warningItemTitle": "Review before applying",

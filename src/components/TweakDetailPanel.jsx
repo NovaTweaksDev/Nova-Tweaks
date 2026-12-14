@@ -64,6 +64,9 @@ function localizeStatus(label, t) {
   if (normalized === 'ready') return t('tweaks.oneShotAction.ready');
   if (normalized === 'unknown') return t('tweakDetails.unknown');
   if (normalized === 'checking') return t('tweaks.stateCheck.checking');
+  if (normalized === 'not available') return t('tweaks.stateCheck.unavailable');
+  if (normalized === 'windows default') return t('tweaks.stateCheck.default');
+  if (normalized === 'administrator access required') return t('tweaks.stateCheck.adminRequired');
   if (normalized === 'reboot required' || normalized === 'restart required') return t('tweaks.rebootRequired', { defaultValue: 'Reboot required' });
   return label || t('tweakDetails.unknown');
 }
@@ -102,13 +105,10 @@ function TweakDetailPanel({ tweak, onClose, onOpenTechnicalDetails, onRetryState
   const statusEnabled = normalizedStatusLabel === 'enabled';
   const riskLevel = normalizeRiskLevel(tweak);
   const riskLabel = t(`tweakDetails.risk.${riskLevel}`, { defaultValue: riskLevel });
-  const accentStyle = showCategoryAccent ? getCategoryAccentStyle(tweak.category) : undefined;
+  const accentStyle = getCategoryAccentStyle(tweak.category);
   const requiresAdmin = Boolean(tweak.requiresAdmin ?? tweak.requires_admin);
   const rebootRequired = Boolean(tweak.rebootRequired ?? tweak.reboot_required);
   const hasRestoreAction = Boolean(tweak?.execution?.actions?.restore);
-  const iconClass = showCategoryAccent
-    ? 'border-[color:color-mix(in_srgb,var(--category-accent)_28%,var(--border))] bg-[var(--surface)] text-[var(--category-accent)]'
-    : 'border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-muted)]';
   const categoryValueClass = showCategoryAccent ? 'text-[var(--category-accent)]' : 'text-[var(--text-muted)]';
 
   return (
@@ -127,7 +127,7 @@ function TweakDetailPanel({ tweak, onClose, onOpenTechnicalDetails, onRetryState
 
       <section className="tweak-detail-summary">
         <div className="tweak-detail-name-row">
-          <span className={`tweak-detail-icon border ${iconClass}`}>
+          <span className="nova-tweak-icon tweak-detail-icon">
             <SubcategoryIcon category={tweak.category} subcategory={tweak.subcategory} className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">

@@ -46,6 +46,11 @@ try {
     'Check' {
       $service = Get-ServiceState
 
+      if ($service.State -eq 'NotInstalled') {
+        Out-Result 'Unsupported' 'The Fax service is not installed on this device.'
+        break
+      }
+
       if ($service.StartMode -eq 'Disabled') {
         Out-Result "Enabled"
       }

@@ -914,6 +914,10 @@
   },
   "tweaks": {
     "stateCheck": {
+      "adminRequired": "Accès administrateur requis",
+      "unavailableShort": "Indisponible",
+      "unavailable": "Non disponible sur cet appareil",
+      "default": "Paramètre Windows par défaut",
       "failed": "État inconnu – vérification échouée",
       "checking": "Vérification de l’état…",
       "retry": "Vérifier à nouveau",
@@ -1066,6 +1070,11 @@
       "risk": "Risque"
     },
     "technical": {
+      "scriptTitle": "Script PowerShell",
+      "scriptLoading": "Chargement du script…",
+      "scriptUnavailable": "Le script n’a pas pu être chargé. Redémarrez Nova après une mise à jour.",
+      "expandScript": "Afficher le script complet",
+      "collapseScript": "Afficher les 5 premières lignes",
       "warnings": "Avertissements",
       "technicalDetails": "Détails techniques",
       "warningItemTitle": "Vérifier avant application",

@@ -72,3 +72,23 @@ test('unsupported detection and stateless actions do not acquire a failed-check 
     assert.equal(isTweakStateBlocked(result), false);
   }
 });
+
+test('an unavailable device feature stays unknown and blocked without becoming a detection failure', () => {
+  const result = mergeTweakState({ id: 'test', stateCheckStatus: 'unavailable',
+    stateCheckError: { code: 'TWEAK_NOT_APPLICABLE', message: 'Not installed' } }, verified, true);
+  assert.equal(result.currentState, null);
+  assert.equal(result.checked, false);
+  assert.equal(result.stateCheckStatus, 'unavailable');
+  assert.equal(isTweakStateBlocked(result), true);
+  assert.equal(result.lastConfirmedState.currentState, 'enabled');
+  assert.equal(mergeTweakState({ id: 'test' }, result, false).unavailable, true);
+  assert.equal(isTweakStateBlocked(mergeTweakState(verified, result, true)), false);
+});
+
+test('Windows default is a known absence of an override, not a fabricated enabled or disabled value', () => {
+  const result = mergeTweakState({ id: 'test', stateCheckStatus: 'default' }, failed, true);
+  assert.equal(result.currentState, null);
+  assert.equal(result.stateCheckStatus, 'default');
+  assert.equal(result.stateCheckError, null);
+  assert.equal(isTweakStateBlocked(result), false);
+});

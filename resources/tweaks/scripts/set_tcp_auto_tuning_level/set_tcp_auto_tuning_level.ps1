@@ -14,14 +14,16 @@ $DefaultSelection = 'Normal'
 $SelectionToNetsh = @{
   'Normal'     = 'normal'
   'Restricted' = 'restricted'
+  'Highly restricted' = 'highlyrestricted'
+  'Experimental' = 'experimental'
   'Disabled'   = 'disabled'
 }
 $NetshToSelection = @{
   'normal'       = 'Normal'
   'restricted'   = 'Restricted'
   'disabled'     = 'Disabled'
-  'highlyrestricted' = 'Restricted'
-  'experimental' = 'Normal'
+  'highlyrestricted' = 'Highly restricted'
+  'experimental' = 'Experimental'
 }
 
 function Out-Result([string]$Status, [string]$Message = '', [string]$SelectedOption = '') {
@@ -60,6 +62,16 @@ function Normalize-NetshValue([string]$Value) {
 }
 
 function Get-AutoTuningSelection {
+  if (Get-Command Get-NetTCPSetting -ErrorAction SilentlyContinue) {
+    $levels = @(Get-NetTCPSetting -ErrorAction Stop | Where-Object { $_.SettingName -ne 'Automatic' } | ForEach-Object {
+      $value = if ([string]$_.AutoTuningLevelEffective -eq 'GroupPolicy') { $_.AutoTuningLevelGroupPolicy } else { $_.AutoTuningLevelLocal }
+      $normalized = Normalize-NetshValue ([string]$value)
+      if (-not $NetshToSelection.ContainsKey($normalized)) { throw 'A TCP profile returned an unknown auto-tuning level.' }
+      $normalized
+    } | Sort-Object -Unique)
+    if ($levels.Count -ne 1) { throw 'TCP profiles do not report one consistent auto-tuning level.' }
+    return $NetshToSelection[$levels[0]]
+  }
   $output = & netsh int tcp show global 2>&1
   if ($LASTEXITCODE -ne 0) {
     throw "netsh int tcp show global failed with exit code $LASTEXITCODE. $($output -join ' ')"
@@ -103,18 +115,20 @@ try {
       if ($detectedSelection) {
         Out-Result 'Enabled' '' $detectedSelection
       } else {
-        Out-Result 'Disabled' 'TCP auto-tuning level could not be detected.'
+        throw 'TCP auto-tuning level could not be detected.'
       }
     }
 
     'On' {
       $resolvedSelection = Resolve-RequestedSelection $Selection
       Set-AutoTuningSelection $resolvedSelection
+      if ((Get-AutoTuningSelection) -ne $resolvedSelection) { throw 'Windows did not confirm the requested TCP auto-tuning level.' }
       Out-Result 'Enabled' '' $resolvedSelection
     }
 
     'Off' {
       Set-AutoTuningSelection $DefaultSelection
+      if ((Get-AutoTuningSelection) -ne $DefaultSelection) { throw 'Windows did not confirm restoration of the TCP auto-tuning level.' }
       Out-Result 'Disabled' 'TCP auto-tuning level restored to normal.' $DefaultSelection
     }
   }

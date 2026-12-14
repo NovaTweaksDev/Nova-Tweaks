@@ -16,13 +16,13 @@ function Get-TouchpadMouseDisconnectApplied {
   $path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PrecisionTouchPad'
 
   if (-not (Test-Path $path)) {
-    throw "Precision Touchpad registry path not found. This tweak requires a Windows Precision Touchpad."
+    return $null
   }
 
   $value = Get-ItemProperty -Path $path -Name LeaveOnWithMouse -ErrorAction SilentlyContinue
 
   if ($null -eq $value) {
-    throw "LeaveOnWithMouse value not found. This device may not support the required Precision Touchpad setting."
+    return $null
   }
 
   return ([int]$value.LeaveOnWithMouse -eq 0)
@@ -43,6 +43,10 @@ try {
 
     'Check' {
       $applied = Get-TouchpadMouseDisconnectApplied
+      if ($null -eq $applied) {
+        Out-Result 'Unsupported' 'No supported Windows Precision Touchpad setting was found on this device.'
+        break
+      }
 
       if ($applied) {
         Out-Result "Enabled"

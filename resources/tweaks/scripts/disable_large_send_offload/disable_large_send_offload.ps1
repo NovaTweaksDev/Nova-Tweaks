@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
   [ValidateSet('Check','On','Off')]
   [string]$State = 'Check',
@@ -46,6 +46,7 @@ function Get-TargetAdapters {
     )
   }
   catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return @()
   }
 }
@@ -218,7 +219,7 @@ try {
       $items = Get-SupportedAdapters
 
       if (@($items).Count -eq 0) {
-        Out-Result "Disabled" "No supported physical network adapter exposes Large Send Offload."
+        Out-Result 'Unsupported' "No supported physical network adapter exposes Large Send Offload."
         exit 0
       }
 

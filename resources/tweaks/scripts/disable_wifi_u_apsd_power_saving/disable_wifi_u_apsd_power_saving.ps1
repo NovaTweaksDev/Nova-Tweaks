@@ -65,6 +65,7 @@ function Get-WifiAdapters {
         )
     }
     catch {
+        if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
         return @()
     }
 }
@@ -213,7 +214,7 @@ try {
             $properties = Get-TargetProperties
 
             if (@($properties).Count -eq 0) {
-                Out-Result 'Disabled' 'No supported WiFi U-APSD power-saving property was detected.'
+                Out-Result 'Unsupported' 'No supported WiFi U-APSD power-saving property was detected.'
                 break
             }
 

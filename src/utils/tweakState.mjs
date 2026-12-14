@@ -1,8 +1,8 @@
 const runtimeFields = ['currentState', 'status', 'checked', 'stateCheckStatus', 'stateCheckError',
-  'selectedOption', 'currentValue', 'selectedResolution', 'currentResolution', 'lastConfirmedState'];
+  'selectedOption', 'currentValue', 'selectedResolution', 'currentResolution', 'lastConfirmedState', 'unavailable'];
 
 export function isTweakStateBlocked(tweak) {
-  return tweak?.stateCheckStatus === 'pending' || tweak?.stateCheckStatus === 'failed';
+  return ['pending', 'failed', 'unavailable'].includes(tweak?.stateCheckStatus);
 }
 
 export function takeAdminStateRetryTargets(tweaks, adminReady, attemptedIds) {
@@ -39,6 +39,13 @@ export function mergeTweakState(incoming, previous, includeState) {
       selectedOption: '', currentValue: null, selectedResolution: '', currentResolution: '',
       stateCheckStatus: checkStatus, lastConfirmedState,
       stateCheckError: incoming.stateCheckError || (checkStatus === 'failed' ? { code: 'TWEAK_STATE_UNAVAILABLE' } : null) };
+  }
+  if (checkStatus === 'unavailable' || checkStatus === 'default') {
+    return { ...incoming, currentState: null, status: 'unknown', checked: false,
+      selectedOption: '', currentValue: null, selectedResolution: '', currentResolution: '',
+      stateCheckStatus: checkStatus, lastConfirmedState,
+      unavailable: checkStatus === 'unavailable',
+      stateCheckError: checkStatus === 'unavailable' ? incoming.stateCheckError || { code: 'TWEAK_NOT_APPLICABLE' } : null };
   }
   return { ...incoming, stateCheckStatus: checkStatus, lastConfirmedState, stateCheckError: null };
 }

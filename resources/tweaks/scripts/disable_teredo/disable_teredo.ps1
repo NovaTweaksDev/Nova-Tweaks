@@ -26,19 +26,17 @@ function Test-IsAdministrator {
 }
 
 function Get-TeredoState {
-    $output = netsh interface teredo show state 2>$null
-
-    if ($LASTEXITCODE -ne 0 -or $null -eq $output) {
-        return ''
+    # CIM-backed enum values do not depend on the Windows display language.
+    if (-not (Get-Command Get-NetTeredoConfiguration -ErrorAction SilentlyContinue)) {
+        if ($State -eq 'Check') {
+            Out-Result 'Unsupported' 'The Windows network transition configuration provider is unavailable.'
+            exit 0
+        }
+        throw 'The Windows network transition configuration provider is unavailable.'
     }
-
-    $joined = ($output -join "`n")
-
-    if ($joined -match '(?im)^\s*Type\s*:\s*(.+?)\s*$') {
-        return $Matches[1].Trim()
-    }
-
-    return ''
+    $configuration = Get-NetTeredoConfiguration -ErrorAction Stop
+    if ($null -eq $configuration) { throw 'Network transition configuration query returned no result.' }
+    return [string]$configuration.Type
 }
 
 function Set-TeredoDisabled {

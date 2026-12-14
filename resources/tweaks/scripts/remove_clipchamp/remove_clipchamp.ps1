@@ -42,6 +42,7 @@ function Get-InstalledMatches([string[]]$patterns) {
     }
   }
   catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return @()
   }
 
@@ -63,6 +64,7 @@ function Get-ProvisionedMatches([string[]]$patterns) {
     $packages = Get-AppxProvisionedPackage -Online -ErrorAction Stop
   }
   catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return @()
   }
 

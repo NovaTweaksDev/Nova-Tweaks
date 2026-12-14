@@ -189,6 +189,7 @@ contextBridge.exposeInMainWorld('desktopApi', {
   getBackupSettings: () => ipcRenderer.invoke('backup:settings:get'),
   updateBackupSettings: (payload) => ipcRenderer.invoke('backup:settings:update', payload),
   getTweakConfig: (payload) => ipcRenderer.invoke('get-tweak-config', payload),
+  getTweakScriptSource: (payload) => ipcRenderer.invoke('tweaks:script-source', payload),
   runTweak: /** @param {import('../shared/desktopContracts').TweakRequest} payload */ (payload) => ipcRenderer.invoke('run-tweak', payload),
   apiCheckUpdate: () => ipcRenderer.invoke('api:update:check'),
   apiGetUpdateNotes: () => ipcRenderer.invoke('api:update:notes'),

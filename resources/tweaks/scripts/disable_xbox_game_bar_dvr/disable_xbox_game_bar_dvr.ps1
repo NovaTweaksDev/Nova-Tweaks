@@ -31,6 +31,7 @@ function Get-DWord([string]$Path, [string]$ValueName) {
       return (Get-ItemProperty -Path $Path -Name $ValueName -ErrorAction Stop).$ValueName
     }
     catch {
+      if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
       return $null
     }
   }

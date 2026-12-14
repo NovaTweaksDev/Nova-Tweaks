@@ -917,6 +917,10 @@
   },
   "tweaks": {
     "stateCheck": {
+      "adminRequired": "Administratorzugriff erforderlich",
+      "unavailableShort": "Nicht verfügbar",
+      "unavailable": "Auf diesem Gerät nicht verfügbar",
+      "default": "Windows-Standard",
       "failed": "Status unbekannt – Prüfung fehlgeschlagen",
       "checking": "Status wird geprüft…",
       "retry": "Erneut prüfen",
@@ -1111,6 +1115,11 @@
       "backupBeforeApplyCreated": "Backup vor dem Anwenden des Tweaks erstellt."
     },
     "technical": {
+      "scriptTitle": "PowerShell-Skript",
+      "scriptLoading": "Skript wird geladen…",
+      "scriptUnavailable": "Das Skript konnte nicht geladen werden. Starte Nova nach einem Update neu.",
+      "expandScript": "Ganzes Skript anzeigen",
+      "collapseScript": "Erste 5 Zeilen anzeigen",
       "warnings": "Warnungen",
       "technicalDetails": "Technische Details",
       "warningItemTitle": "Vor dem Anwenden prüfen",

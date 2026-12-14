@@ -19,7 +19,7 @@ import CommandPalette from './components/CommandPalette';
 import { DotsMenuIcon } from './components/AppIcons';
 import { SUPPORT_URL } from './supportConfig';
 import { Button, ListSkeleton, LoadingIndicator, ModalShell, PageSection, Skeleton } from './components/ui';
-import { AlertTriangle, CheckCircle2, CircleX, LayoutGrid, Loader2, Minus, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal, Square, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleX, Info, LayoutGrid, Loader2, Minus, RefreshCw, RotateCcw, Search, ShieldCheck, SlidersHorizontal, Square, X } from 'lucide-react';
 import { getOrderedSubcategories, normalizeTweakTaxonomy } from './constants/tweakTaxonomy';
 import { normalizeTweakProfiles } from './constants/tweakProfiles';
 import {
@@ -561,14 +561,18 @@ function GlobalOperationStatus({ execution, operation, t, suppressed = false }) 
           ? t('errors.executionFailed', { defaultValue: 'Action failed.' })
           : t('tweaks.running', { defaultValue: 'Action is still running...' })
     );
-  const toneClass = status === 'success'
+  const operationSteps = !executionActive && Array.isArray(operation?.steps) ? operation.steps : [];
+  const useStepTones = !executionActive && operation?.id === 'game-mode:preset' && status === 'warning' &&
+    operationSteps.some((step) => step.status === 'warning');
+  const toneClass = useStepTones
+    ? 'nova-toast--operation-mixed'
+    : status === 'success'
     ? 'nova-toast--success'
     : status === 'error'
       ? 'nova-toast--error'
       : status === 'warning' ? 'nova-toast--warning'
       : 'nova-toast--loading';
-  const Icon = status === 'success' ? CheckCircle2 : status === 'error' ? CircleX : status === 'warning' ? AlertTriangle : Loader2;
-  const operationSteps = !executionActive && Array.isArray(operation?.steps) ? operation.steps : [];
+  const Icon = useStepTones ? Info : status === 'success' ? CheckCircle2 : status === 'error' ? CircleX : status === 'warning' ? AlertTriangle : Loader2;
   const operationProgress = !executionActive && Number.isFinite(Number(operation?.progress))
     ? Math.max(0, Math.min(1, Number(operation.progress)))
     : null;

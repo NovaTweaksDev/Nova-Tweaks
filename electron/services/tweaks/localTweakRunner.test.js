@@ -53,6 +53,48 @@ function createLocalFixture({ requiresAdmin = false } = {}) {
   };
 }
 
+test('default and unavailable checks stay distinct from verified states and real detection failures', async (t) => {
+  const fixture = createLocalFixture();
+  t.after(fixture.dispose);
+  for (const [status, checkStatus] of [['Default', 'default'], ['Unsupported', 'unavailable'], ['Error', 'failed']]) {
+    const runner = createTweakRunner({
+      localOnly: true, tweakCatalog: fixture.tweakCatalog, remoteScriptsPath: fixture.scriptsPath,
+      remoteScriptRunner: { runScript: async () => ({ ok: true, stdout: JSON.stringify({ status, message: 'Fixture reason' }) }) }
+    });
+    const result = await runner.getCurrentState({ tweakId: 'local_test' });
+    assert.equal(result.stateCheckStatus, checkStatus);
+    assert.equal(result.currentState, null);
+    assert.equal(result.checked, false);
+    if (status === 'Unsupported') assert.equal(result.stateCheckError.message, 'Fixture reason');
+  }
+});
+
+test('script preview returns the catalog-backed source without executing it or asking for administrator access', async (t) => {
+  const fixture = createLocalFixture({ requiresAdmin: true });
+  t.after(fixture.dispose);
+  let integrityChecks = 0;
+  fixture.tweakCatalog.assertExecutionIntegrity = () => { integrityChecks++; };
+  const runner = createTweakRunner({
+    localOnly: true, tweakCatalog: fixture.tweakCatalog, remoteScriptsPath: fixture.scriptsPath,
+    remoteScriptRunner: { runScript: async () => { throw new Error('Preview must not execute a script'); } },
+    privilegedExecutor: async () => { throw new Error('Preview must not request elevation'); }
+  });
+  const source = await runner.getScriptSource({ tweakId: 'local_test' });
+  assert.equal(source.fileName, 'local_test.ps1');
+  assert.equal(source.content, 'param([string]$State, [switch]$Silent)\n$State');
+  assert.equal(integrityChecks, 1);
+  await assert.rejects(runner.getScriptSource({ tweakId: 'enable_windows_firewall' }));
+});
+
+test('script preview rejects a resolved file outside its script directory', async (t) => {
+  const fixture = createLocalFixture();
+  const outside = createLocalFixture();
+  t.after(fixture.dispose); t.after(outside.dispose);
+  fixture.tweakCatalog.resolveExecution = () => ({ scriptRelativePath: path.join(outside.scriptsPath, 'local_test/local_test.ps1') });
+  const runner = createTweakRunner({ localOnly: true, tweakCatalog: fixture.tweakCatalog, remoteScriptsPath: fixture.scriptsPath });
+  await assert.rejects(runner.getScriptSource({ tweakId: 'local_test' }), { code: 'SCRIPT_PATH_VIOLATION' });
+});
+
 test('local-only runner resolves bundled configs without a Nova API client', async () => {
   const fixture = createLocalFixture();
   const calls = [];

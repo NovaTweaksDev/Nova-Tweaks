@@ -11,6 +11,7 @@ function createFixture() {
     ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) },
     tweakRunner: {
       getConfig: async () => ({}),
+      getScriptSource: async ({ tweakId }) => ({ fileName: `${tweakId}.ps1`, content: 'param([string]$State)' }),
       getExecutionRequirements: async (job) => {
         requirements.push(job);
         return { ...job, requiresAdmin: job.tweakId === 'admin-tweak' };
@@ -25,6 +26,18 @@ function createFixture() {
   });
   return { handlers, requirements, getExecutionCount: () => executionCount };
 }
+
+test('script-source IPC accepts catalog ids only and never executes a tweak', async () => {
+  const fixture = createFixture();
+  const handler = fixture.handlers.get('tweaks:script-source');
+  for (const payload of [{ id: '../secret' }, { id: 'C:\\private.ps1' }, { id: '' }, {}]) {
+    assert.equal((await handler(null, payload)).code, 'INVALID_PAYLOAD');
+  }
+  const source = await handler(null, { id: 'local_test', path: 'ignored' });
+  assert.equal(source.ok, true);
+  assert.equal(source.fileName, 'local_test.ps1');
+  assert.equal(fixture.getExecutionCount(), 0);
+});
 
 test('preflights every batch entry without executing a partial tweak batch', async () => {
   const fixture = createFixture();

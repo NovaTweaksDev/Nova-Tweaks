@@ -44,9 +44,16 @@ try {
     Stop-Service -Name $name -ErrorAction Stop -NoWait
     (Get-Service -Name $name).WaitForStatus('Stopped', [TimeSpan]::FromSeconds(8))
   }
-  Set-Service -Name $name -StartupType $target.startType -ErrorAction Stop
-  $regPath = 'HKLM:\SYSTEM\CurrentControlSet\Services\' + $name
-  Set-ItemProperty -LiteralPath $regPath -Name DelayedAutoStart -Type DWord -Value ([int][bool]$target.delayed)
+  if ($current.startType -ne $target.startType) {
+    Set-Service -Name $name -StartupType $target.startType -ErrorAction Stop
+  }
+  # Some service registry keys are read-only even for administrators. Avoid
+  # blocking restoration on a write when the delayed-start flag already matches.
+  $afterStartup = Read-State $name
+  if ($afterStartup.delayed -ne $target.delayed) {
+    $regPath = 'HKLM:\SYSTEM\CurrentControlSet\Services\' + $name
+    Set-ItemProperty -LiteralPath $regPath -Name DelayedAutoStart -Type DWord -Value ([int][bool]$target.delayed)
+  }
   if ($target.status -eq 'Running') {
     Start-Service -Name $name -ErrorAction Stop
     (Get-Service -Name $name).WaitForStatus('Running', [TimeSpan]::FromSeconds(8))

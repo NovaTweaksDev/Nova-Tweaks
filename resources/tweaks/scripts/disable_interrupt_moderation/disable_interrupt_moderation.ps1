@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
   [ValidateSet('Check','On','Off')]
   [string]$State = 'Check',
@@ -35,6 +35,7 @@ function Get-TargetAdapters {
     )
   }
   catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return @()
   }
 }
@@ -58,6 +59,7 @@ function Get-InterruptModerationProperty($Adapter) {
     return $property
   }
   catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return $null
   }
 }
@@ -187,7 +189,7 @@ try {
       $items = Get-SupportedAdapters
 
       if (@($items).Count -eq 0) {
-        Out-Result "Disabled" "No supported physical network adapter exposes Interrupt Moderation."
+        Out-Result 'Unsupported' "No supported physical network adapter exposes Interrupt Moderation."
         exit 0
       }
 

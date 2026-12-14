@@ -26,38 +26,17 @@ function Test-IsAdministrator {
 }
 
 function Get-6to4State {
-    try {
-        if (Get-Command Get-Net6to4Configuration -ErrorAction SilentlyContinue) {
-            $config = Get-Net6to4Configuration -ErrorAction Stop
-            return [string]$config.State
+    # CIM-backed enum values do not depend on the Windows display language.
+    if (-not (Get-Command Get-Net6to4Configuration -ErrorAction SilentlyContinue)) {
+        if ($State -eq 'Check') {
+            Out-Result 'Unsupported' 'The Windows network transition configuration provider is unavailable.'
+            exit 0
         }
+        throw 'The Windows network transition configuration provider is unavailable.'
     }
-    catch {
-        # Fall back to netsh below.
-    }
-
-    try {
-        $output = netsh interface 6to4 show state 2>$null
-
-        if ($LASTEXITCODE -ne 0 -or $null -eq $output) {
-            return ''
-        }
-
-        $joined = ($output -join "`n")
-
-        if ($joined -match '(?im)^\s*State\s*:\s*(.+?)\s*$') {
-            return $Matches[1].Trim()
-        }
-
-        if ($joined -match '(?im)^\s*6to4 State\s*:\s*(.+?)\s*$') {
-            return $Matches[1].Trim()
-        }
-
-        return $joined
-    }
-    catch {
-        return ''
-    }
+    $configuration = Get-Net6to4Configuration -ErrorAction Stop
+    if ($null -eq $configuration) { throw 'Network transition configuration query returned no result.' }
+    return [string]$configuration.State
 }
 
 function Set-6to4StateDisabled {

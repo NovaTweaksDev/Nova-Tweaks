@@ -41,22 +41,21 @@ function Invoke-PowerCfg {
 
 function Get-PowerSettingCurrentIndices([string]$SubGroupGuid, [string]$SettingGuid) {
   $output = @(powercfg -query SCHEME_CURRENT $SubGroupGuid $SettingGuid)
-  $values = @()
-
-  foreach ($line in $output) {
-    if ($line -match '0x([0-9a-fA-F]+)\s*$') {
-      $values += [Convert]::ToInt32($Matches[1], 16)
+  $queryExitCode = $LASTEXITCODE
+  if ($queryExitCode -in @(2, 87)) {
+    if ($State -eq 'Check') {
+      Out-Result 'Unsupported' 'This power setting is not available on the current device or power plan.'
+      exit 0
     }
+    throw 'This power setting is not available on the current device or power plan.'
   }
-
-  if ($values.Count -lt 2) {
-    throw "Failed to read current power setting values for $SettingGuid."
-  }
-
-  [PSCustomObject]@{
-    AC = [int]$values[$values.Count - 2]
-    DC = [int]$values[$values.Count - 1]
-  }
+  if ($queryExitCode -ne 0) { throw "Power setting query failed (exit code $queryExitCode)." }
+  # The final two hexadecimal values are AC/DC indices in every Windows language.
+  $values = @($output | ForEach-Object {
+    if ($_ -match '0x([0-9a-fA-F]+)\s*$') { [Convert]::ToUInt32($Matches[1], 16) }
+  })
+  if ($values.Count -lt 2) { throw 'Power setting query returned no complete AC/DC indices.' }
+  [PSCustomObject]@{ AC = $values[-2]; DC = $values[-1] }
 }
 
 function Set-PowerSettingIndices(
@@ -101,6 +100,7 @@ function Set-TimeoutState(
   [int]$HibernateAC,
   [int]$HibernateDC
 ) {
+  [void](Get-CurrentTimeoutState)
   Set-PowerSettingIndices -SubGroupGuid $SUB_VIDEO -SettingGuid $VIDEOIDLE    -ACValue $DisplayAC   -DCValue $DisplayDC
   Set-PowerSettingIndices -SubGroupGuid $SUB_SLEEP -SettingGuid $STANDBYIDLE   -ACValue $SleepAC     -DCValue $SleepDC
   Set-PowerSettingIndices -SubGroupGuid $SUB_SLEEP -SettingGuid $HIBERNATEIDLE -ACValue $HibernateAC -DCValue $HibernateDC

@@ -2,6 +2,25 @@
 
 This file records changes described by the project's public Git tags and GitHub release notes. Dates use the public release date.
 
+## 1.1.5 - 2026-12-14
+
+### Fixed
+
+- Keep Game Mode session state, button and status consistent when individual optimizations produce warnings.
+- Restore background services without unnecessary protected registry writes, including DPS.
+- Improve tweak detection across Windows languages, optional hardware and services, Windows versions and administrator permissions.
+- Validate power-plan changes and network settings instead of reporting success after failed commands.
+- Correct TCP auto-tuning levels and use the actual system drive for pagefile configuration.
+- Improve command palette keyboard navigation and focus handling.
+
+### Changed
+
+- Show successful Game Mode actions in green and individual warnings in yellow.
+- Add category-colored Precision Outline tweak icons.
+- Show the first five PowerShell script lines in Technical Details, with expand and collapse controls.
+- Distinguish default and unsupported tweak states from genuine detection errors.
+- Add repeatable PowerShell portability checks and regression coverage for status detection and script previews.
+
 ## 1.1.4 - 2026-11-18
 
 ### Fixed

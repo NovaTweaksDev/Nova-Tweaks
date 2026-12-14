@@ -15,13 +15,10 @@ function Out-Result([string]$status, [string]$message = "") {
 $ServiceName = "RemoteRegistry"
 
 function Get-ServiceState {
-  $service = Get-CimInstance Win32_Service -Filter "Name='RemoteRegistry'" -ErrorAction Stop
-
-  [PSCustomObject]@{
-    Name      = $service.Name
-    State     = $service.State
-    StartMode = $service.StartMode
-  }
+  $registryPath = "HKLM:\SYSTEM\CurrentControlSet\Services\$ServiceName"
+  if (-not (Test-Path -LiteralPath $registryPath)) { return $null }
+  $startValue = (Get-ItemProperty -LiteralPath $registryPath -Name Start -ErrorAction Stop).Start
+  [PSCustomObject]@{ StartMode = $(if ([int]$startValue -eq 4) { 'Disabled' } else { 'Other' }) }
 }
 
 function Set-ServiceState([string]$Name, [string]$StartupType, [string]$Action) {
@@ -42,6 +39,10 @@ try {
 
     'Check' {
       $service = Get-ServiceState
+      if ($null -eq $service) {
+        Out-Result 'Unsupported' "Service '$ServiceName' is not installed on this device."
+        break
+      }
 
       if ($service.StartMode -eq 'Disabled') {
         Out-Result "Enabled"

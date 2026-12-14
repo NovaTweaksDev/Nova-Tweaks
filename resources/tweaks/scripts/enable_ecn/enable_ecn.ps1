@@ -13,13 +13,9 @@ function Out-Result([string]$status, [string]$message = "") {
 }
 
 function Get-EcnEnabled {
-  try {
-    $setting = Get-NetTCPSetting -SettingName Internet -ErrorAction Stop
-    return ($setting.EcnCapability.ToString() -eq 'Enabled')
-  }
-  catch {
-    return $false
-  }
+  $setting = Get-NetTCPSetting -SettingName Internet -ErrorAction Stop
+  if ($null -eq $setting) { throw 'TCP configuration query returned no result.' }
+  return ($setting.EcnCapability.ToString() -eq 'Enabled')
 }
 
 function Set-EcnState([bool]$enabled) {
@@ -44,12 +40,13 @@ try {
         Out-Result "Enabled"
       }
       else {
-        Out-Result "Disabled" "ECN was written, but verification failed."
+        throw 'ECN was written, but Windows did not confirm the requested state.'
       }
     }
 
     'Off' {
       Set-EcnState $false
+      if (Get-EcnEnabled) { throw 'Windows still reports ECN as enabled after restoration.' }
       Out-Result "Disabled"
     }
   }

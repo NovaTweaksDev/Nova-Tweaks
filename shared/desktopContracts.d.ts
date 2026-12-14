@@ -7,7 +7,7 @@ export interface MonitoringSampleMetadata {
 }
 
 export type TweakState = 'enabled' | 'disabled';
-export type TweakStateCheckStatus = 'pending' | 'verified' | 'failed' | 'unsupported';
+export type TweakStateCheckStatus = 'pending' | 'verified' | 'failed' | 'unsupported' | 'unavailable' | 'default';
 export interface TweakStateCheck {
   id: string;
   currentState: TweakState | null;
@@ -17,6 +17,7 @@ export interface TweakStateCheck {
 }
 export interface TweakStateApi {
   checkTweakState(payload: { id: string }): Promise<IpcResult<{ tweak: TweakStateCheck }>>;
+  getTweakScriptSource(payload: { id: string }): Promise<IpcResult<{ fileName: string; content: string }>>;
 }
 export interface TweakRequest {
   id: string;

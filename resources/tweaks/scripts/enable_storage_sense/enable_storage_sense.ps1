@@ -39,6 +39,7 @@ function Get-OptionalRegistryValue([string]$Path, [string]$Name) {
   try {
     return Get-ItemPropertyValue -Path $Path -Name $Name -ErrorAction Stop
   } catch {
+    if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
     return $null
   }
 }

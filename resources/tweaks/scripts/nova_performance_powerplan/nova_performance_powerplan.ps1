@@ -41,6 +41,19 @@ $valBoost   = 2
 $valParkMin = 100
 $valParkMax = 100
 
+$script:SkippedPowerSettings = 0
+function Invoke-PowerCfg {
+  param([string[]]$Arguments, [switch]$OptionalSetting)
+  $output = @(& powercfg @Arguments)
+  $exitCode = $LASTEXITCODE
+  if ($OptionalSetting -and $exitCode -in @(2, 87)) {
+    $script:SkippedPowerSettings++
+    return
+  }
+  if ($exitCode -ne 0) { throw "Power plan command failed (exit code $exitCode)." }
+  return $output
+}
+
 function Get-ProcessorName {
   try {
     $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name
@@ -62,7 +75,7 @@ function Get-PlanDescription {
 }
 
 function Get-PlanSchemeGuid {
-  $lines = powercfg /list
+  $lines = Invoke-PowerCfg -Arguments @('/list')
   foreach ($line in $lines) {
     $mName = [regex]::Match($line, '\((.+?)\)')
     if (-not $mName.Success) { continue }
@@ -75,43 +88,43 @@ function Get-PlanSchemeGuid {
 }
 
 function Get-ActiveSchemeGuid {
-  $out = powercfg /getactivescheme | Out-String
+  $out = Invoke-PowerCfg -Arguments @('/getactivescheme') | Out-String
   $m = [regex]::Match($out, '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', 'IgnoreCase')
   if ($m.Success) { return $m.Value }
   throw "Unable to determine active power scheme."
 }
 
 function Duplicate-Scheme([string]$baseGuid) {
-  $out = powercfg -duplicatescheme $baseGuid | Out-String
+  $out = Invoke-PowerCfg -Arguments @('-duplicatescheme', $baseGuid) | Out-String
   $m = [regex]::Match($out, '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', 'IgnoreCase')
   if (-not $m.Success) { throw "Could not parse duplicated scheme GUID." }
   return $m.Value
 }
 
 function Unhide-ProcessorAttributes {
-  powercfg -attributes SUB_PROCESSOR $COOLING_POL -ATTRIB_HIDE | Out-Null
-  powercfg -attributes SUB_PROCESSOR $BOOST_MODE  -ATTRIB_HIDE | Out-Null
-  powercfg -attributes SUB_PROCESSOR $EPP         -ATTRIB_HIDE | Out-Null
-  powercfg -attributes SUB_PROCESSOR $PARK_MIN    -ATTRIB_HIDE | Out-Null
-  powercfg -attributes SUB_PROCESSOR $PARK_MAX    -ATTRIB_HIDE | Out-Null
+  Invoke-PowerCfg -Arguments @('-attributes', 'SUB_PROCESSOR', $COOLING_POL, '-ATTRIB_HIDE') -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-attributes', 'SUB_PROCESSOR', $BOOST_MODE, '-ATTRIB_HIDE') -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-attributes', 'SUB_PROCESSOR', $EPP, '-ATTRIB_HIDE') -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-attributes', 'SUB_PROCESSOR', $PARK_MIN, '-ATTRIB_HIDE') -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-attributes', 'SUB_PROCESSOR', $PARK_MAX, '-ATTRIB_HIDE') -OptionalSetting | Out-Null
 }
 
 function Apply-PlanSettings([string]$schemeGuid) {
-  powercfg -setacvalueindex $schemeGuid $SUB_PROCESSOR $MIN_PROC    $valMinProc | Out-Null
-  powercfg -setacvalueindex $schemeGuid $SUB_PROCESSOR $MAX_PROC    $valMaxProc | Out-Null
-  powercfg -setacvalueindex $schemeGuid $SUB_PROCESSOR $EPP         $valEpp     | Out-Null
-  powercfg -setacvalueindex $schemeGuid $SUB_PROCESSOR $COOLING_POL $valCooling | Out-Null
-  powercfg -setacvalueindex $schemeGuid $SUB_PROCESSOR $BOOST_MODE  $valBoost   | Out-Null
-  powercfg -setacvalueindex $schemeGuid $SUB_PROCESSOR $PARK_MIN    $valParkMin | Out-Null
-  powercfg -setacvalueindex $schemeGuid $SUB_PROCESSOR $PARK_MAX    $valParkMax | Out-Null
+  Invoke-PowerCfg -Arguments @('-setacvalueindex', $schemeGuid, $SUB_PROCESSOR, $MIN_PROC, $valMinProc) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setacvalueindex', $schemeGuid, $SUB_PROCESSOR, $MAX_PROC, $valMaxProc) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setacvalueindex', $schemeGuid, $SUB_PROCESSOR, $EPP, $valEpp) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setacvalueindex', $schemeGuid, $SUB_PROCESSOR, $COOLING_POL, $valCooling) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setacvalueindex', $schemeGuid, $SUB_PROCESSOR, $BOOST_MODE, $valBoost) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setacvalueindex', $schemeGuid, $SUB_PROCESSOR, $PARK_MIN, $valParkMin) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setacvalueindex', $schemeGuid, $SUB_PROCESSOR, $PARK_MAX, $valParkMax) -OptionalSetting | Out-Null
 
-  powercfg -setdcvalueindex $schemeGuid $SUB_PROCESSOR $MIN_PROC    $valMinProc | Out-Null
-  powercfg -setdcvalueindex $schemeGuid $SUB_PROCESSOR $MAX_PROC    $valMaxProc | Out-Null
-  powercfg -setdcvalueindex $schemeGuid $SUB_PROCESSOR $EPP         $valEpp     | Out-Null
-  powercfg -setdcvalueindex $schemeGuid $SUB_PROCESSOR $COOLING_POL $valCooling | Out-Null
-  powercfg -setdcvalueindex $schemeGuid $SUB_PROCESSOR $BOOST_MODE  $valBoost   | Out-Null
-  powercfg -setdcvalueindex $schemeGuid $SUB_PROCESSOR $PARK_MIN    $valParkMin | Out-Null
-  powercfg -setdcvalueindex $schemeGuid $SUB_PROCESSOR $PARK_MAX    $valParkMax | Out-Null
+  Invoke-PowerCfg -Arguments @('-setdcvalueindex', $schemeGuid, $SUB_PROCESSOR, $MIN_PROC, $valMinProc) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setdcvalueindex', $schemeGuid, $SUB_PROCESSOR, $MAX_PROC, $valMaxProc) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setdcvalueindex', $schemeGuid, $SUB_PROCESSOR, $EPP, $valEpp) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setdcvalueindex', $schemeGuid, $SUB_PROCESSOR, $COOLING_POL, $valCooling) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setdcvalueindex', $schemeGuid, $SUB_PROCESSOR, $BOOST_MODE, $valBoost) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setdcvalueindex', $schemeGuid, $SUB_PROCESSOR, $PARK_MIN, $valParkMin) -OptionalSetting | Out-Null
+  Invoke-PowerCfg -Arguments @('-setdcvalueindex', $schemeGuid, $SUB_PROCESSOR, $PARK_MAX, $valParkMax) -OptionalSetting | Out-Null
 }
 
 try {
@@ -129,26 +142,30 @@ try {
       $planDescription = Get-PlanDescription
 
       if ($exists) {
-        powercfg -changename $exists $PlanName $planDescription | Out-Null
+        Invoke-PowerCfg -Arguments @('-changename', $exists, $PlanName, $planDescription) | Out-Null
         Unhide-ProcessorAttributes
         Apply-PlanSettings $exists
-        powercfg /setactive $exists | Out-Null
+        Invoke-PowerCfg -Arguments @('/setactive', $exists) | Out-Null
       }
       else {
-        $baseGuid = if (powercfg /list | Select-String -SimpleMatch $guidUltimate) { $guidUltimate } else { $guidHigh }
+        $baseGuid = if (Invoke-PowerCfg -Arguments @('/list') | Select-String -SimpleMatch $guidUltimate) { $guidUltimate } else { $guidHigh }
         $newGuid = Duplicate-Scheme $baseGuid
 
-        powercfg -changename $newGuid $PlanName $planDescription | Out-Null
+        Invoke-PowerCfg -Arguments @('-changename', $newGuid, $PlanName, $planDescription) | Out-Null
         Unhide-ProcessorAttributes
         Apply-PlanSettings $newGuid
-        powercfg /setactive $newGuid | Out-Null
+        Invoke-PowerCfg -Arguments @('/setactive', $newGuid) | Out-Null
       }
 
-      Out-Result "Enabled"
+      $expectedGuid = if ($exists) { $exists } else { $newGuid }
+      if ((Get-ActiveSchemeGuid) -ne $expectedGuid) { throw 'The requested power plan did not become active.' }
+      $message = if ($script:SkippedPowerSettings) { 'Unsupported processor settings were skipped; the power plan is active.' } else { '' }
+      Out-Result "Enabled" $message
     }
 
     'Off' {
-      powercfg /setactive $guidBalanced | Out-Null
+      Invoke-PowerCfg -Arguments @('/setactive', $guidBalanced) | Out-Null
+      if ((Get-ActiveSchemeGuid) -ne $guidBalanced) { throw 'The Windows Balanced power plan did not become active.' }
       Out-Result "Disabled"
     }
   }

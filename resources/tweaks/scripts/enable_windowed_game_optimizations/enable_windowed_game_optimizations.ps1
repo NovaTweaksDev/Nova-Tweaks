@@ -63,6 +63,13 @@ function Set-WindowedOptimizationState {
 }
 
 try {
+  if ([Environment]::OSVersion.Version.Build -lt 22000) {
+    if ($State -eq 'Check') {
+      @{ status = 'Unsupported'; message = 'Windowed game optimizations require Windows 11.' } | ConvertTo-Json -Compress
+      exit 0
+    }
+    throw 'Windowed game optimizations require Windows 11.'
+  }
   switch ($State) {
     'On' {
       Set-WindowedOptimizationState -Value 1
@@ -85,7 +92,7 @@ try {
       $CurrentValue = Get-CurrentSettingsValue
 
       if ([string]::IsNullOrWhiteSpace($CurrentValue)) {
-        Write-Output 'UNKNOWN'
+        @{ status = 'Default'; message = 'No explicit windowed game optimization override is configured.' } | ConvertTo-Json -Compress
         exit 0
       }
 
@@ -95,7 +102,11 @@ try {
       )
 
       if (-not $Match.Success) {
-        Write-Output 'UNKNOWN'
+        if ($CurrentValue -match '(?i)(?:^|;)\s*SwapEffectUpgradeEnable\s*=') {
+          Write-Output 'UNKNOWN'
+        } else {
+          @{ status = 'Default'; message = 'No explicit windowed game optimization override is configured.' } | ConvertTo-Json -Compress
+        }
       }
       elseif ($Match.Groups[1].Value -eq '1') {
         Write-Output 'ENABLED'

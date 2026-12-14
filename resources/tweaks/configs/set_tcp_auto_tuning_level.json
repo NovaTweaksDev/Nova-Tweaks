@@ -4,8 +4,8 @@
   "description": "Applies a selected TCP receive window auto-tuning level for the Windows TCP stack.",
   "description_i18n": {
     "en": "Applies a selected TCP receive window auto-tuning level for the Windows TCP stack.",
-    "de": "Legt für den Windows-TCP-Stack die automatische Anpassung des TCP-Empfangsfensters auf Normal, Eingeschränkt oder Deaktiviert fest.",
-    "fr": "Règle l'ajustement automatique de la fenêtre de réception TCP de Windows sur Normal, Restreint ou Désactivé."
+    "de": "Legt für den Windows-TCP-Stack die ausgewählte automatische Anpassung des TCP-Empfangsfensters fest.",
+    "fr": "Applique le niveau sélectionné d'ajustement automatique de la fenêtre de réception TCP de Windows."
   },
   "script": "set_tcp_auto_tuning_level.ps1",
   "requires_admin": true,
@@ -13,7 +13,7 @@
   "risk_level": "medium",
   "impact": 3,
   "recommended": false,
-  "last_updated": "2026-04-28",
+  "last_updated": "2026-12-14",
   "container_type": "one_shot_selection",
   "tags": [
     "network",
@@ -27,6 +27,10 @@
     {
       "severity": "info",
       "message": "Advanced tweak: This tweak targets advanced system behavior and should be changed with care."
+    },
+    {
+      "severity": "warning",
+      "message": "Restrictive levels may reduce throughput. Experimental may be incompatible with some network devices."
     }
   ],
   "compatibility": {
@@ -40,10 +44,12 @@
     ],
     "notes": "Designed for supported Windows desktop systems."
   },
-  "technical_details": "Uses netsh interface tcp set global autotuninglevel to apply the selected receive-window auto-tuning level. Restore returns the level to normal.",
+  "technical_details": "Reads TCP profile auto-tuning values through Get-NetTCPSetting, including effective Group Policy values. Conflicting profile values remain unknown. Uses netsh interface tcp set global autotuninglevel to apply the selected level and verifies the result. Restore selects Normal.",
   "selections": [
     "Normal",
     "Restricted",
+    "Highly restricted",
+    "Experimental",
     "Disabled"
   ],
   "recommended_selection": "Normal",

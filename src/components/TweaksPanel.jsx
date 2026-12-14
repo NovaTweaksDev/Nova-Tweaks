@@ -1,6 +1,7 @@
 import i18n from '../i18n';
 import { isTweakStateBlocked } from '../utils/tweakState.mjs';
 import TweakStateNotice from './TweakStateNotice';
+import TweakScriptPreview from './TweakScriptPreview';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
@@ -433,6 +434,7 @@ function SecondaryTweakDetails({ tweak, showCompatibilityWarnings = true }) {
 
       <TweakInfoSection icon={FileText} title={t('tweaks.technical.technicalDetails', { defaultValue: 'Technical Details' })}>
         <p className="tweak-info-summary">{getTechnicalSummary(technicalItems, t)}</p>
+        <TweakScriptPreview key={tweak.id} tweakId={tweak.id} />
       </TweakInfoSection>
 
       {showCompatibilityWarnings ? (

@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
   [ValidateSet('Check', 'On', 'Off')]
   [string]$State = 'Check',

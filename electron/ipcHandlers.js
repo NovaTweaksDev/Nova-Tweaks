@@ -135,6 +135,17 @@ function registerTweakExecutionIpcHandlers({ ipcMain, tweakRunner, logger, toIpc
   }
 
   ipcMain.handle('get-tweak-config', handleGetConfig);
+  ipcMain.handle('tweaks:script-source', async (_event, payload = {}) => {
+    if (!hasSession()) return { ok: false, code: 'AUTH_REQUIRED' };
+    if (typeof payload?.id !== 'string' || !/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(payload.id)) {
+      return { ok: false, code: 'INVALID_PAYLOAD' };
+    }
+    try {
+      return { ok: true, ...(await tweakRunner.getScriptSource({ tweakId: payload.id })) };
+    } catch (error) {
+      return { ok: false, ...mapError(error) };
+    }
+  });
   ipcMain.handle('run-tweak', handleRunTweak);
 
   // Backwards-compatible channels used by existing renderer code.

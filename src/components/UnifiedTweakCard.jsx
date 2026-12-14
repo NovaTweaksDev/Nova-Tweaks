@@ -185,9 +185,9 @@ function UnifiedTweakCard({
   function renderPrimaryAction() {
     if (isTweakStateBlocked(tweak)) {
       return <button type="button" className={TWEAK_ROW_PRIMARY_BUTTON_CLASS}
-        disabled={loading || isCheckingState || tweak.stateCheckStatus === 'pending'}
+        disabled={loading || isCheckingState || ['pending', 'unavailable'].includes(tweak.stateCheckStatus)}
         onClick={(event) => { event.stopPropagation(); void onRetryState?.(tweak); }}>
-        {t(`tweaks.stateCheck.${tweak.stateCheckStatus === 'pending' ? 'checking' : 'retry'}`)}
+        {t(`tweaks.stateCheck.${tweak.stateCheckStatus === 'pending' ? 'checking' : tweak.stateCheckStatus === 'unavailable' ? 'unavailableShort' : 'retry'}`)}
       </button>;
     }
     if (isPowerPlan) {
@@ -266,7 +266,7 @@ function UnifiedTweakCard({
         onClick={() => onOpenDetails?.(tweak)}
       >
         <div className={TWEAK_LIST_ICON_CELL_CLASS}>
-          <span className={`nova-tweak-icon relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border${showCategoryAccent ? ' is-accented' : ''}`}>
+          <span className="nova-tweak-icon relative inline-flex h-9 w-9 shrink-0 items-center justify-center">
             <SubcategoryIcon category={tweak.category} subcategory={tweak.subcategory} className="h-5 w-5" />
             {isPremiumTweak ? (
               <PremiumBadge

@@ -37,6 +37,7 @@ function Get-TargetAdapters {
         )
     }
     catch {
+        if ($_.CategoryInfo.Category -in @('PermissionDenied', 'SecurityError')) { throw }
         return @()
     }
 }
@@ -72,7 +73,7 @@ try {
             $rssAdapters = Get-RssCapableAdapters -Adapters $adapters
 
             if (@($rssAdapters).Count -eq 0) {
-                Out-Result 'Disabled' 'No supported physical network adapters with Receive Side Scaling were detected.'
+                Out-Result 'Unsupported' 'No supported physical network adapters with Receive Side Scaling were detected.'
                 break
             }
 

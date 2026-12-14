@@ -881,6 +881,18 @@ function createTweakRunner({
     return resolveRemoteExecutionPlan(configResult, action, params);
   }
 
+  async function getScriptSource({ tweakId }) {
+    const configResult = await getConfig(tweakId);
+    const plan = await resolveExecutablePlan({ configResult, action: 'detect' });
+    const scriptPath = fs.realpathSync(path.resolve(absoluteRemoteScriptsPath, plan.scriptRelativePath));
+    const root = fs.realpathSync(absoluteRemoteScriptsPath);
+    if (!scriptPath.startsWith(`${root}${path.sep}`) || fs.statSync(scriptPath).size > 2 * 1024 * 1024) {
+      throw new TweakRunnerError('Tweak source is outside the script directory or exceeds the preview limit.', 'SCRIPT_PATH_VIOLATION');
+    }
+    await plan.verifyBeforeRun?.();
+    return { fileName: path.basename(scriptPath), content: fs.readFileSync(scriptPath, 'utf8') };
+  }
+
   function parseScriptStateFromStdout(stdout) {
     const normalizedStdout = sanitizeScriptOutput(stdout);
     if (!normalizedStdout) {
@@ -909,7 +921,7 @@ function createTweakRunner({
       try {
         const parsed = JSON.parse(line);
         const status = String(parsed?.status || '').toLowerCase();
-        if (status === 'enabled' || status === 'disabled' || status === 'error') {
+        if (['enabled', 'disabled', 'error', 'default', 'unsupported'].includes(status)) {
           const parsedDetails = parsed?.details && typeof parsed.details === 'object' && !Array.isArray(parsed.details)
             ? parsed.details
             : {};
@@ -1057,6 +1069,19 @@ function createTweakRunner({
         result,
         parsedOutput: parseScriptStateFromStdout(result?.stdout)
       }));
+      if (check.result?.ok !== false && ['default', 'unsupported'].includes(check.parsedOutput.status)) {
+        const unavailable = check.parsedOutput.status === 'unsupported';
+        return buildTweakPresentation(configResult, {
+          currentState: null, status: 'unknown', checked: false,
+          stateCheckStatus: unavailable ? 'unavailable' : 'default',
+          stateCheckError: unavailable ? {
+            code: check.parsedOutput.code || 'TWEAK_NOT_APPLICABLE',
+            message: check.parsedOutput.message
+          } : null,
+          unavailable,
+          selectedOption: '', currentValue: null, selectedResolution: '', currentResolution: ''
+        });
+      }
       if (check.result?.ok === false || !['enabled', 'disabled'].includes(check?.parsedOutput?.state)) {
         throw new TweakRunnerError(
           check.parsedOutput?.message || check.result?.message || 'State detection did not return a valid tweak state.',
@@ -1360,6 +1385,7 @@ function createTweakRunner({
 
   return {
     getConfig,
+    getScriptSource,
     getCurrentState,
     getExecutionRequirements,
     runTweak
